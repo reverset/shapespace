@@ -1,0 +1,83 @@
+cmake_minimum_required(VERSION 4.3)
+project(shapespace)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 99)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O2")
+
+include(FetchContent)
+
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+
+set(GLFW_BUILD_X11 ON CACHE BOOL "" FORCE)
+set(GLFW_BUILD_WAYLAND OFF CACHE BOOL "" FORCE) # consider testing later
+
+FetchContent_Declare(
+        raylib
+        GIT_REPOSITORY https://github.com/raysan5/raylib.git
+        GIT_TAG 6.0
+        GIT_SHALLOW TRUE
+        SYSTEM
+        EXCLUDE_FROM_ALL
+)
+
+FetchContent_Declare(
+        EnTT
+        GIT_REPOSITORY https://github.com/skypjack/entt.git
+        GIT_TAG v4.0.0
+        GIT_SHALLOW TRUE
+        SYSTEM
+        EXCLUDE_FROM_ALL
+)
+
+FetchContent_MakeAvailable(raylib EnTT)
+
+add_executable(shapespace
+        src/main.cpp
+        src/engine/randomGen.cpp
+        src/engine/randomGen.h
+        src/engine/vec.h
+        src/engine/util.h
+        src/engine/inputsys.h
+        src/engine/universe.cpp
+        src/engine/universe.h
+        src/engine/logging.h
+        src/engine/renderutil.h
+        src/engine/resource.h
+        src/engine/timer.h
+        src/engine/anim.h
+        src/engine/event.h
+        src/engine/Files.h
+        src/engine/ecslayer.h
+        src/engine/standardcomponents.h
+)
+
+target_include_directories(shapespace PRIVATE src)
+
+target_link_libraries(shapespace PRIVATE raylib EnTT)
+
+if(WIN32)
+    # Hide the console window for Release builds.
+    set_target_properties(game PROPERTIES
+            WIN32_EXECUTABLE $<CONFIG:Release>
+    )
+endif()
+
+
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+    add_custom_command(TARGET game POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+            "$<TARGET_FILE_DIR:game>/assets"
+            COMMENT "Syncing assets"
+            VERBATIM
+    )
+endif()
+
