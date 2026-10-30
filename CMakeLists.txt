@@ -57,6 +57,7 @@ add_executable(shapespace
         src/engine/Files.h
         src/engine/ecslayer.h
         src/engine/standardcomponents.h
+        src/assetstore.h
 )
 
 target_include_directories(shapespace PRIVATE src)

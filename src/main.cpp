@@ -1,26 +1,81 @@
 #include <iostream>
 
+#include "assetstore.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
+
+struct Player {
+
+};
+
+inline void playerTick(const Entity, Transform2d& trans) {
+    const auto input = Universe::getInputManager();
+    trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
+
+    if (IsMouseButtonPressed(0)) {
+        Universe::defer([=] {
+            const auto res = AssetStore::getBlankTexture();
+            Universe::makeEntity(
+                Sprite(res),
+                RenderLayer(0),
+                Velocity(Vec2(0, -100)),
+                Transform2d(trans.position)
+            );
+        });
+    }
+
+}
+
+// only one player so no need to use to iterator mode
+// inline void playerTick(entt::view<With<const Player, Transform2d>> p) {
+//     p.each([](Transform2d& trans) {
+//         const auto input = Universe::getInputManager();
+//         trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
+//     });
+// }
+
+void setupBinds() {
+    // Universe::getInputManager()->bindBoolean("left", {
+    //     .keyboard = [] { return IsKeyDown(KEY_A); },
+    // });
+    // Universe::getInputManager()->bindBoolean("right", {
+    //     .keyboard = [] { return IsKeyDown(KEY_D); },
+    // });
+    // Universe::getInputManager()->bindBoolean("up", {
+    //     .keyboard = [] { return IsKeyDown(KEY_W); },
+    // });
+    // Universe::getInputManager()->bindBoolean("down", {
+    //     .keyboard = [] { return IsKeyDown(KEY_S); },
+    // });
+    Universe::getInputManager()->bindVector2("move", {
+        .keyboard = [] {
+            return Universe::getVectorInput(KEY_A, KEY_D, KEY_W, KEY_S);
+        },
+    });
+}
 
 int main() {
 
     Universe::init(640, 360, "Shape Space", [&] {
+        setupBinds();
+
         RenderingSystems::registerAll();
+        StandardComponentSystems::registerAll();
 
-        TextureResource* resource = TextureResource::generate([] {
-            const auto rtex = LoadRenderTexture(16, 16);
-            BeginTextureMode(rtex);
+        AssetStore::init();
 
-            DrawRectangle(0, 0, 16, 16, WHITE);
+        Universe::onLateUpdate
+            .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
 
-            EndTextureMode();
+        Universe::onUpdate
+            .registerSystemNoView<Player, Transform2d>(playerTick);
 
-            return rtex;
-        });
+
+        const auto resource = AssetStore::getBlankTexture();
 
         Universe::makeEntity(
             Sprite(resource),
+            Player{},
             RenderLayer(0),
             Transform2d()
         );
