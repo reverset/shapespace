@@ -8,7 +8,7 @@ struct Player {
 
 };
 
-inline void playerTick(const Entity, Transform2d& trans) {
+static void playerTick(const Entity, Transform2d& trans) {
     const auto input = Universe::getInputManager();
     trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
 

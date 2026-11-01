@@ -26,16 +26,16 @@ namespace ECSLayer {
     }
 
     template<typename... Components, typename Func> std::function<void()> createCallableSystem(Func&& f) {
-        return [&] {
+        return [fn = std::forward<Func>(f)] {
             auto view = registry.view<Components...>();
-            f(view);
+            fn(view);
         };
     }
 
     template<typename... Components, typename Func> std::function<void()> createCallableSystemNoView(Func&& f) {
-        return [&] {
+        return [fn = std::forward<Func>(f)] {
             auto view = registry.view<Components...>();
-            view.each(f);
+            view.each(fn);
         };
     }
 
@@ -132,17 +132,11 @@ namespace ECSLayer {
             if (lastTick + tickDelay > time) return;
             lastTick = time;
 
-            std::size_t i = 0;
-            for (; i < maxStepsPerTick; ++i) {
-                if (i >= callbacks.size()) {
-                    progress = 0;
-                    return;
-                }
-
-                callbacks[progress + i]();
+            for (std::size_t i = 0; i < maxStepsPerTick && progress < callbacks.size(); ++i) {
+                callbacks[progress++]();
             }
 
-            progress += i;
+            if (progress >= callbacks.size()) progress = 0;
         }
     };
 }

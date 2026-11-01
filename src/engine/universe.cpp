@@ -65,8 +65,8 @@ namespace Universe {
         onFinalFrameUpdate.tick();
 
         while (!deferredActions.empty()) {
-            auto last = deferredActions.back();
-            deferredActions.pop_back();
+            auto last = deferredActions.front();
+            deferredActions.erase(deferredActions.begin());
             last();
         }
     }

@@ -86,9 +86,11 @@ public:
     void doUnload() override {
         if (renderTexture.has_value()) {
             UnloadRenderTexture(*renderTexture);
+            renderTexture = std::nullopt;
         } else {
             UnloadTexture(*texture);
         }
+        texture = std::nullopt;
     }
 
     [[nodiscard]] bool isRenderTexture() const {
@@ -203,7 +205,14 @@ public:
 
         const int index = GetShaderLocation(*shader, fieldName.c_str());
 
-        SetShaderValue(*shader, index, &value, SHADER_UNIFORM_VEC4);
+        const float normalized[] = {
+            static_cast<float>(value.r)/255.0f,
+            static_cast<float>(value.g)/255.0f,
+            static_cast<float>(value.b)/255.0f,
+            static_cast<float>(value.a)/255.0f
+        };
+
+        SetShaderValue(*shader, index, &normalized, SHADER_UNIFORM_VEC4);
     }
 
     void setField(const std::string& fieldName, const Vec2 value) const {

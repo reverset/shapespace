@@ -66,17 +66,17 @@ target_link_libraries(shapespace PRIVATE raylib EnTT)
 
 if(WIN32)
     # Hide the console window for Release builds.
-    set_target_properties(game PROPERTIES
+    set_target_properties(shapespace PROPERTIES
             WIN32_EXECUTABLE $<CONFIG:Release>
     )
 endif()
 
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    add_custom_command(TARGET game POST_BUILD
+    add_custom_command(TARGET shapespace POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/assets"
-            "$<TARGET_FILE_DIR:game>/assets"
+            "$<TARGET_FILE_DIR:shapespace>/assets"
             COMMENT "Syncing assets"
             VERBATIM
     )

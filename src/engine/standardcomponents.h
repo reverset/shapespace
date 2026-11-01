@@ -255,7 +255,7 @@ namespace StandardComponentSystems {
         sprite.tint = Fade(sprite.tint, 
             static_cast<float>(1.0 - actualStartTime.normalizedElapsed(time.fadeTime)));
 
-        if (sprite.tint.a >= 255) {
+        if (sprite.tint.a == 0) {
             Universe::queueRemoveComponent<FadeOverTime>(e);
         }
     }
@@ -271,21 +271,23 @@ namespace StandardComponentSystems {
     }
 
     inline void checkColliderOverlap(const Entity a, CollisionRect& cRect, const Transform2d& trans) {
-        // TODO, obviously dont check collision with EVERYTHING!!! (perhaps use spatial hashing again? octrees?)
-        // ECS::query<CollisionRect, Transform2d>([&](const Entity b, CollisionRect& rect2, const Transform2d& trans2) {
-        //     if (a.id == b.id) return;
-        //     if (!rect2.layerOverlapWithMask(cRect.mask)) return; // perhaps layers and masks should just be components.
-        //
-        //     if (CheckCollisionRecs(cRect.makeRect(trans.position), rect2.makeRect(trans2.position))) {
-        //         ColliderOverlapEvent evt = {
-        //             .a = a,
-        //             .b = b,
-        //             .cA = &cRect,
-        //             .cB = &rect2,
-        //         };
-        //         evt.send();
-        //     }
-        // });
+        if (cRect.mask == 0) return;
+
+        const auto rect = cRect.makeRect(trans.position);
+        const auto colliders = ECSLayer::registry.view<CollisionRect, const Transform2d>();
+
+        for (auto [b, rect2, trans2] : colliders.each()) {
+            if (a == b || !rect2.layerOverlapWithMask(cRect.mask)) continue;
+            if (!CheckCollisionRecs(rect, rect2.makeRect(trans2.position))) continue;
+
+            ColliderOverlapEvent evt = {
+                .a = a,
+                .b = b,
+                .cA = &cRect,
+                .cB = &rect2,
+            };
+            evt.send();
+        }
     }
 
     inline void updateTimeForShaders(const Entity e, AutoShaderGameTimeUpdate& shad, const Sprite& sprite) {

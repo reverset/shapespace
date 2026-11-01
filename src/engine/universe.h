@@ -49,6 +49,10 @@ namespace Universe {
 
     bool isBusy();
 
+    inline bool isAlive(const Entity entity) {
+        return ECSLayer::registry.valid(entity);
+    }
+
     template<typename... Args>
     Entity makeEntity(Args&&... args) {
         if (isBusy()) {
@@ -65,7 +69,9 @@ namespace Universe {
 
     inline void queueDestroy(const Entity entity) {
         defer([=] {
-            destroyEntity(entity);
+            if (isAlive(entity)) {
+                destroyEntity(entity);
+            }
         });
     }
 
