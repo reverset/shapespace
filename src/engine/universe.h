@@ -42,6 +42,8 @@ namespace Universe {
 
     void defer(const std::function<void()>& f);
 
+    void resetWorld(std::function<void()> setup = {});
+
     void init(int width, int height, const char* title, const std::function<void()>& start, const std::function<void()>& stop, int renderWidth = 640, int renderHeight = 360);
 
     int getResolutionX();

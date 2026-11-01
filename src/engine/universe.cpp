@@ -7,6 +7,7 @@
 #include "inputsys.h"
 
 #include "ecslayer.h"
+#include "event.h"
 
 namespace Universe {
     static std::vector<std::function<void()>> deferredActions;
@@ -59,6 +60,21 @@ namespace Universe {
 
     void defer(const std::function<void()> &f) {
         deferredActions.push_back(f);
+    }
+
+    void resetWorld(std::function<void()> setup) {
+        if (isBusy()) {
+            defer([setup] { resetWorld(setup); });
+            return;
+        }
+
+        deferredActions.clear();
+        Events::clearAllListeners();
+        ECSLayer::registry.clear();
+
+        deferredActions.clear();
+
+        if (setup) setup();
     }
 
     static void runDeferred() {

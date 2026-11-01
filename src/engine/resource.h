@@ -4,7 +4,6 @@
 #include <string>
 #include <optional>
 #include <unordered_map>
-#include <memory>
 #include <ranges>
 #include <utility>
 #include <stdexcept>
@@ -165,6 +164,7 @@ public:
 
     void doUnload() override {
         UnloadShader(*shader);
+        shader = std::nullopt;
     }
 
     [[nodiscard]] int getFieldId(const std::string& fieldName) const {
