@@ -1,4 +1,3 @@
-#include <iostream>
 
 #include "assetstore.h"
 #include "engine/standardcomponents.h"
@@ -13,13 +12,18 @@ static void playerTick(const Entity, Transform2d& trans) {
     trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
 
     if (IsMouseButtonPressed(0)) {
-        Universe::defer([=] {
+        Universe::defer([pos = trans.position] {
             const auto res = AssetStore::getBlankTexture();
+
+            const auto mousePos = Universe::getMouseWorldPosition();
+            const auto vel = pos.directionTo(mousePos, 100);
+
             Universe::makeEntity(
                 Sprite(res),
                 RenderLayer(0),
-                Velocity(Vec2(0, -100)),
-                Transform2d(trans.position)
+                Velocity(vel),
+                Transform2d(pos),
+                Transient(Duration::ofSeconds(3))
             );
         });
     }

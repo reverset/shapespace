@@ -13,7 +13,7 @@ struct Vec2ui {
     std::uint32_t x, y;
 
     [[nodiscard]] constexpr static Vec2ui zero() {
-        return {0, 0};
+        return {.x = 0, .y = 0};
     }
 
     constexpr bool operator==(const Vec2ui& other) const {
@@ -29,8 +29,8 @@ struct Vec2ui {
 
     constexpr Vec2ui operator-(const Vec2ui& other) const {
         return {
-            x - other.x,
-            y - other.y
+            .x = x - other.x,
+            .y = y - other.y
         };
     }
 
@@ -97,6 +97,10 @@ struct Vec2 {
     constexpr Vec2(const float x, const float y) {
         this->x = x;
         this->y = y;
+    }
+
+    [[nodiscard]] constexpr Vec2 directionTo(const Vec2& other, const float scale = 1.0f) const {
+        return (other - *this).resize(scale);
     }
 
     [[nodiscard]] constexpr bool isNan() const {

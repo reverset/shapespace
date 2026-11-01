@@ -64,6 +64,10 @@ target_include_directories(shapespace PRIVATE src)
 
 target_link_libraries(shapespace PRIVATE raylib EnTT)
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_link_libraries(shapespace PRIVATE stdc++exp)
+endif()
+
 if(WIN32)
     # Hide the console window for Release builds.
     set_target_properties(shapespace PROPERTIES

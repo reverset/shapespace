@@ -3,7 +3,11 @@
 
 #include <iostream>
 #include <chrono>
+#include <cstdlib>
 #include <format>
+#include <source_location>
+#include <stacktrace>
+#include <string_view>
 
 #include "util.h"
 
@@ -11,6 +15,20 @@
 
 namespace Logging {
     inline bool loggingEnabled = true;
+
+    inline void logStacktrace(const std::source_location where = std::source_location::current()) {
+        std::cerr << where.file_name() << ':' << where.line()
+                  << " in " << where.function_name() << '\n'
+                  << std::stacktrace::current()
+                  << std::flush;
+    }
+
+    [[noreturn]] inline void fatal(const std::string_view message, const std::source_location where = std::source_location::current()) {
+        std::cerr << "Fatal: " << message << '\n';
+        logStacktrace(where);
+
+        std::abort();
+    }
 
     template <typename... Args>
     void log(std::format_string<Args...> fs, Args&&... args) {

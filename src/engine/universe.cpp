@@ -1,7 +1,7 @@
 #include "universe.h"
 
-#include <vector>
 #include <functional>
+#include <deque>
 
 #include "raylib.h"
 #include "inputsys.h"
@@ -10,7 +10,7 @@
 #include "event.h"
 
 namespace Universe {
-    static std::vector<std::function<void()>> deferredActions;
+    static std::deque<std::function<void()>> deferredActions;
 
     static RenderTexture2D screenTexture;
 
@@ -81,9 +81,9 @@ namespace Universe {
         onFinalFrameUpdate.tick();
 
         while (!deferredActions.empty()) {
-            auto last = deferredActions.front();
-            deferredActions.erase(deferredActions.begin());
-            last();
+            auto action = std::move(deferredActions.front());
+            deferredActions.pop_front();
+            action();
         }
     }
 

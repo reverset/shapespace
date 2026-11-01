@@ -9,13 +9,19 @@
 #include "resource.h"
 #include "vec.h"
 #include "inputsys.h"
+#include "logging.h"
 #include "timer.h"
 #include "util.h"
 
 #ifndef NDEBUG
-#define ASSERT(x, msg) if (!(x)) { std::cout << msg << std::endl; std::exit(1); }
+#define ASSERT(x, msg)           \
+    do {                        \
+        if (!(x)) {             \
+            Logging::fatal(msg); \
+        }                       \
+    } while (false)
 #else
-#define ASSERT(x, msg)
+#define ASSERT(x, msg) ((void)0)
 #endif
 
 constexpr Color DARKERGRAY = GameUtil::colorLerp(DARKGRAY, BLACK, 0.5);
@@ -58,8 +64,7 @@ namespace Universe {
     template<typename... Args>
     Entity makeEntity(Args&&... args) {
         if (isBusy()) {
-            Logging::logError("Attempted to make entity when busy");
-            std::exit(1);
+            Logging::fatal("Attempted to make entity when busy");
         }
 
         return ECSLayer::makeEntity(std::forward<Args>(args)...);
