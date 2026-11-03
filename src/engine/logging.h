@@ -6,8 +6,11 @@
 #include <cstdlib>
 #include <format>
 #include <source_location>
-#include <stacktrace>
 #include <string_view>
+
+#if __has_include(<stacktrace>)
+#include <stacktrace>
+#endif
 
 #include "util.h"
 
@@ -17,10 +20,14 @@ namespace Logging {
     inline bool loggingEnabled = true;
 
     inline void logStacktrace(const std::source_location where = std::source_location::current()) {
+#if __has_include(<stacktrace>)
         std::cerr << where.file_name() << ':' << where.line()
                   << " in " << where.function_name() << '\n'
                   << std::stacktrace::current()
                   << std::flush;
+#else
+        std::cerr << "stack trace not available for this platform." << std::endl;;
+#endif
     }
 
     [[noreturn]] inline void fatal(const std::string_view message, const std::source_location where = std::source_location::current()) {

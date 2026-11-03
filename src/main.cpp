@@ -1,5 +1,6 @@
 
 #include "assetstore.h"
+#include "entities.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 
@@ -13,18 +14,11 @@ static void playerTick(const Entity, Transform2d& trans) {
 
     if (IsMouseButtonPressed(0)) {
         Universe::defer([pos = trans.position] {
-            const auto res = AssetStore::getBlankTexture();
 
             const auto mousePos = Universe::getMouseWorldPosition();
-            const auto vel = pos.directionTo(mousePos, 100);
+            const auto vel = pos.directionTo(mousePos, 400);
 
-            Universe::makeEntity(
-                Sprite(res),
-                RenderLayer(0),
-                Velocity(vel),
-                Transform2d(pos),
-                Transient(Duration::ofSeconds(3))
-            );
+            EntityDB::bullet(pos, vel);
         });
     }
 
