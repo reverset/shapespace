@@ -59,6 +59,9 @@ add_executable(shapespace
         src/engine/standardcomponents.h
         src/assetstore.h
         src/entities.h
+        src/player.h
+        src/components.h
+        src/damage.h
 )
 
 target_include_directories(shapespace PRIVATE src)

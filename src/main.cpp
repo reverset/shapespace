@@ -3,34 +3,7 @@
 #include "entities.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
-
-struct Player {
-
-};
-
-static void playerTick(const Entity, Transform2d& trans) {
-    const auto input = Universe::getInputManager();
-    trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
-
-    if (IsMouseButtonPressed(0)) {
-        Universe::defer([pos = trans.position] {
-
-            const auto mousePos = Universe::getMouseWorldPosition();
-            const auto vel = pos.directionTo(mousePos, 400);
-
-            EntityDB::bullet(pos, vel);
-        });
-    }
-
-}
-
-// only one player so no need to use to iterator mode
-// inline void playerTick(entt::view<With<const Player, Transform2d>> p) {
-//     p.each([](Transform2d& trans) {
-//         const auto input = Universe::getInputManager();
-//         trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
-//     });
-// }
+#include "player.h"
 
 void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -59,14 +32,12 @@ int main() {
 
         RenderingSystems::registerAll();
         StandardComponentSystems::registerAll();
+        PlayerSystems::registerAll();
 
         AssetStore::init();
 
         Universe::onLateUpdate
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
-
-        Universe::onUpdate
-            .registerSystemNoView<Player, Transform2d>(playerTick);
 
 
         const auto resource = AssetStore::getBlankTexture();

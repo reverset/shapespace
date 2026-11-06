@@ -6,8 +6,10 @@
 #include "engine/universe.h"
 #include "engine/vec.h"
 
+#include "components.h"
+
 namespace EntityDB {
-    inline Entity bullet(const Vec2 position, const Vec2 velocity, const Duration lifetime = Duration::ofSeconds(3)) {
+    inline Entity bullet(const Damage::AttackInfo& attackInfo, const Vec2 position, const Vec2 velocity, const Duration lifetime = Duration::ofSeconds(3)) {
         const auto res = AssetStore::getBlankTexture(); // TODO
 
         return Universe::makeEntity(
@@ -15,7 +17,8 @@ namespace EntityDB {
             RenderLayer(0),
             Velocity(velocity),
             Transform2d(position),
-            Transient(lifetime)
+            Transient(lifetime),
+            Components::DamageVolume(Vec2(10, 10), attackInfo)
         );
     }
 }

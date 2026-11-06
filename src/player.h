@@ -1,0 +1,56 @@
+#ifndef SHAPESPACE_PLAYER_H
+#define SHAPESPACE_PLAYER_H
+
+#include "engine/universe.h"
+#include "engine/standardcomponents.h"
+#include "entities.h"
+#include "components.h"
+#include "entities.h"
+
+struct Player {
+};
+
+namespace PlayerSystems {
+    inline Entity make(const Vec2 position) {
+        const auto res = AssetStore::getBlankTexture(); // TODO
+
+        return Universe::makeEntity(
+            Sprite(res),
+            RenderLayer(1),
+            Transform2d(position),
+
+            Player{},
+            Components::Health(100)
+        );
+    }
+
+    static void playerTick(const Entity e, Transform2d& trans) {
+        const auto input = Universe::getInputManager();
+        trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
+
+        if (IsMouseButtonPressed(0)) {
+            Universe::defer([pos = trans.position, e] {
+
+                const auto mousePos = Universe::getMouseWorldPosition();
+                const auto vel = pos.directionTo(mousePos, 400);
+
+                EntityDB::bullet(Damage::AttackInfo(10, Damage::DAMAGE_REGULAR, e), pos, vel);
+            });
+        }
+    }
+
+    // only one player so no need to use to iterator mode
+    // inline void playerTick(entt::view<With<const Player, Transform2d>> p) {
+    //     p.each([](Transform2d& trans) {
+    //         const auto input = Universe::getInputManager();
+    //         trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
+    //     });
+    // }
+
+    inline void registerAll() {
+        Universe::onUpdate
+            .registerSystemNoView<Player, Transform2d>(playerTick);
+    }
+}
+
+#endif //SHAPESPACE_PLAYER_H
