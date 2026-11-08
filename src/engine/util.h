@@ -8,6 +8,7 @@
 #include <string>
 #include <stdexcept>
 #include <cmath>
+#include <type_traits>
 
 #include "raylib.h"
 
@@ -87,6 +88,12 @@ namespace GameUtil {
             result.append(desired);
         }
         return result;
+    }
+
+    template <typename T>
+    [[nodiscard]] T saturatingSub(const T lhs, const T rhs) requires std::is_unsigned_v<T> {
+        if (rhs > lhs) return 0;
+        return lhs - rhs;
     }
 }
 

@@ -36,18 +36,10 @@ int main() {
 
         AssetStore::init();
 
-        Universe::onLateUpdate
+        Universe::onUpdate
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
 
-
-        const auto resource = AssetStore::getBlankTexture();
-
-        Universe::makeEntity(
-            Sprite(resource),
-            Player{},
-            RenderLayer(0),
-            Transform2d()
-        );
+        PlayerSystems::make(Vec2::zero());
 
     }, [] {});
 

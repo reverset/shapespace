@@ -1,11 +1,12 @@
 #ifndef SHAPESPACE_PLAYER_H
 #define SHAPESPACE_PLAYER_H
 
+#include "assetstore.h"
 #include "engine/universe.h"
 #include "engine/standardcomponents.h"
 #include "entities.h"
-#include "components.h"
-#include "entities.h"
+#include "combat/components.h"
+#include "combat/types.h"
 
 struct Player {
 };

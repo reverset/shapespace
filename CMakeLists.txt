@@ -60,8 +60,11 @@ add_executable(shapespace
         src/assetstore.h
         src/entities.h
         src/player.h
-        src/components.h
-        src/damage.h
+        src/combat/components.cpp
+        src/combat/components.h
+        src/combat/types.h
+        src/engine/assert.h
+        src/engine/geometry.h
 )
 
 target_include_directories(shapespace PRIVATE src)

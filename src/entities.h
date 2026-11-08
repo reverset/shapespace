@@ -6,7 +6,10 @@
 #include "engine/universe.h"
 #include "engine/vec.h"
 
-#include "components.h"
+#include "assetstore.h"
+#include "combat/components.h"
+#include "combat/types.h"
+#include "engine/geometry.h"
 
 namespace EntityDB {
     inline Entity bullet(const Damage::AttackInfo& attackInfo, const Vec2 position, const Vec2 velocity, const Duration lifetime = Duration::ofSeconds(3)) {
@@ -18,7 +21,10 @@ namespace EntityDB {
             Velocity(velocity),
             Transform2d(position),
             Transient(lifetime),
-            Components::DamageVolume(Vec2(10, 10), attackInfo)
+            Components::DamageSource{
+                attackInfo,
+                {Geometry::LocalBox{Vec2::zero(), Vec2(10, 10)}}
+            }
         );
     }
 }

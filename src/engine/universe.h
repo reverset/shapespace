@@ -5,6 +5,7 @@
 
 #include <functional>
 
+#include "assert.h"
 #include "ecslayer.h"
 #include "resource.h"
 #include "vec.h"
@@ -12,17 +13,6 @@
 #include "logging.h"
 #include "timer.h"
 #include "util.h"
-
-#ifndef NDEBUG
-#define ASSERT(x, msg)           \
-    do {                        \
-        if (!(x)) {             \
-            Logging::fatal(msg); \
-        }                       \
-    } while (false)
-#else
-#define ASSERT(x, msg) ((void)0)
-#endif
 
 constexpr Color DARKERGRAY = GameUtil::colorLerp(DARKGRAY, BLACK, 0.5);
 

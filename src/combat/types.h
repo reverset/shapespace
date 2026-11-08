@@ -1,13 +1,13 @@
-#ifndef SHAPESPACE_DAMAGE_H
-#define SHAPESPACE_DAMAGE_H
+#ifndef SHAPESPACE_COMBAT_TYPES_H
+#define SHAPESPACE_COMBAT_TYPES_H
 
 #include <cstdint>
 #include <optional>
 
 #include "raylib.h"
 #include "engine/ecslayer.h"
-#include "engine/vec.h"
 
+// Shared combat data. Keep this header independent of components and systems.
 namespace Damage {
     enum DamageKind {
         DAMAGE_REGULAR,
@@ -35,4 +35,4 @@ namespace Damage {
     };
 }
 
-#endif //SHAPESPACE_DAMAGE_H
+#endif //SHAPESPACE_COMBAT_TYPES_H

@@ -1,13 +1,7 @@
-//
-// Created by seb on 10/29/26.
-//
-
 #ifndef SHAPESPACE_ASSETSTORE_H
 #define SHAPESPACE_ASSETSTORE_H
+
 #include "engine/universe.h"
-
-#endif //SHAPESPACE_ASSETSTORE_H
-
 
 namespace AssetStore {
     inline void init() {
@@ -31,3 +25,5 @@ namespace AssetStore {
         return *Universe::getResourceManager()->getResource<TextureResource>("blank");
     }
 };
+
+#endif //SHAPESPACE_ASSETSTORE_H

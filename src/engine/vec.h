@@ -4,6 +4,7 @@
 #include <raylib.h>
 #include <cmath>
 #include <cstdint>
+#include <format>
 #include <string>
 
 #include "randomGen.h"
