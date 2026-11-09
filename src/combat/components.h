@@ -4,8 +4,9 @@
 #include <cstdint>
 #include <vector>
 
-#include "combat/types.h"
 #include "engine/geometry.h"
+#include "types.h"
+#include "engine/timer.h"
 
 namespace Components {
     class Health {
@@ -41,8 +42,20 @@ namespace Components {
     };
 
     struct DamageSource {
-        Damage::AttackInfo attack;
-        std::vector<Geometry::LocalBox> hitboxes;
+        Combat::DamageEffect attack;
+        std::vector<Geometry::LocalBox> volumes;
+        Combat::HitPolicy policy;
+    };
+
+    struct HurtRegion {
+        Geometry::LocalBox box;
+        float damageMultiplier = 1.0f;
+
+        int priority = 0;
+    };
+
+    struct HurtRegions {
+        std::vector<HurtRegion> region;
     };
 }
 

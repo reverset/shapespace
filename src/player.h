@@ -8,8 +8,7 @@
 #include "combat/components.h"
 #include "combat/types.h"
 
-struct Player {
-};
+struct Player {};
 
 namespace PlayerSystems {
     inline Entity make(const Vec2 position) {
@@ -35,7 +34,7 @@ namespace PlayerSystems {
                 const auto mousePos = Universe::getMouseWorldPosition();
                 const auto vel = pos.directionTo(mousePos, 400);
 
-                EntityDB::bullet(Damage::AttackInfo(10, Damage::DAMAGE_REGULAR, e), pos, vel);
+                // EntityDB::bullet(Combat::AttackInfo(10, Combat::DAMAGE_REGULAR, e), pos, vel);
             });
         }
     }

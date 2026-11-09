@@ -65,6 +65,7 @@ add_executable(shapespace
         src/combat/types.h
         src/engine/assert.h
         src/engine/geometry.h
+        src/combat/resolve.h
 )
 
 target_include_directories(shapespace PRIVATE src)

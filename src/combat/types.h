@@ -5,33 +5,56 @@
 #include <optional>
 
 #include "raylib.h"
-#include "engine/ecslayer.h"
 
-// Shared combat data. Keep this header independent of components and systems.
-namespace Damage {
-    enum DamageKind {
-        DAMAGE_REGULAR,
-        DAMAGE_CRITICAL,
+#include "../engine/ecslayer.h"
+#include "../engine/timer.h"
+#include "engine/geometry.h"
+
+namespace Combat {
+    using Amount = std::uint32_t;
+
+    enum class DamageKind {
+        Regular,
+        Critical,
     };
 
-    struct AttackInfo {
-        uint32_t damage;
+    struct DamageEffect {
+        Amount damage;
         DamageKind kind;
-        Entity attacker;
 
         std::optional<Color> colorOverride;
 
-        explicit AttackInfo(
+        explicit DamageEffect(
             const uint32_t damage,
             const DamageKind kind,
-            const Entity attacker,
-            const std::optional<Color> colorOverride = std::nullopt
-        ) : damage(damage), kind(kind), attacker(attacker), colorOverride(colorOverride) {}
+            const std::optional<Color>& colorOverride = std::nullopt
+        ) : damage(damage), kind(kind), colorOverride(colorOverride) {}
     };
 
-    struct DamageInfo {
-        AttackInfo info;
-        Entity victim;
+    enum class HitMode {
+        OncePerTarget,
+        RepeatAfterInterval,
+    };
+
+    struct HitPolicy {
+        HitMode mode = HitMode::OncePerTarget;
+        std::optional<std::uint32_t> maxHits;
+        Duration interval = Duration::zero();
+    };
+
+    struct DamageRequest {
+        Entity source;
+        Entity instigator;
+        Entity target;
+        DamageEffect info;
+
+        std::optional<std::size_t> hitRegion;
+    };
+
+    struct DamageResult {
+        DamageRequest request;
+        bool dealt = false;
+        bool fatal = false;
     };
 }
 
