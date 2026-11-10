@@ -42,13 +42,18 @@ namespace CombatSystems {
                             auto desiredEffect = source.effect;
                             desiredEffect.damage *= region.damageMultiplier;
 
-                            Combat::resolve(Combat::DamageRequest{
+                            const auto resolution = Combat::resolve(Combat::DamageRequest{
                                 .source = sourceEntity,
                                 .instigator = source.effect.instigator,
                                 .target = victimEntity,
                                 .info = desiredEffect,
                                 .hitRegion = i,
                             });
+
+                            if (resolution.valid && ECSLayer::registry.all_of<Components::DestroyOnHit>(sourceEntity)) {
+                                Universe::queueDestroy(sourceEntity);
+                                // TODO count the bullet as 'consumed' to avoid more hits
+                            }
 
                             Logging::log("HIT!!");
                         }

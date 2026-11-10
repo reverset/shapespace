@@ -24,7 +24,8 @@ namespace EntityDB {
             Components::DamageSource{
                 damage,
                 {Geometry::LocalBox(Vec2::square(10))}
-            }
+            },
+            Components::DestroyOnHit{}
         );
     }
 }

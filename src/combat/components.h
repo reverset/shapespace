@@ -60,6 +60,8 @@ namespace Components {
     struct HurtRegions {
         std::vector<HurtRegion> regions;
     };
+
+    struct DestroyOnHit {};
 }
 
 #endif //SHAPESPACE_COMBAT_COMPONENTS_H
