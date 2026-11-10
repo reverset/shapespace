@@ -18,17 +18,31 @@ namespace Combat {
         Critical,
     };
 
+    enum class DamageLayer {
+        Player,
+        Enemy,
+    };
+
     struct DamageEffect {
         Amount damage;
         DamageKind kind;
+        DamageLayer layer;
 
+        Entity instigator;
         std::optional<Color> colorOverride;
 
         explicit DamageEffect(
             const uint32_t damage,
             const DamageKind kind,
+            const DamageLayer layer,
+            const Entity instigator = entt::null,
             const std::optional<Color>& colorOverride = std::nullopt
-        ) : damage(damage), kind(kind), colorOverride(colorOverride) {}
+        ) : damage(damage), kind(kind), layer(layer), instigator(instigator), colorOverride(colorOverride) {}
+
+        DamageEffect& setDamage(const Amount damage) {
+            this->damage = damage;
+            return *this;
+        }
     };
 
     enum class HitMode {
@@ -53,7 +67,7 @@ namespace Combat {
 
     struct DamageResult {
         DamageRequest request;
-        bool dealt = false;
+        bool valid = false;
         bool fatal = false;
     };
 }

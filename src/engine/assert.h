@@ -14,4 +14,20 @@
 #define ASSERT(x, msg) ((void)0)
 #endif
 
+#ifndef NDEBUG
+
+#define ASSERT_OR_LOG(x, msg) ASSERT(x, msg)
+
+#else
+
+#define ASSERT_OR_LOG(x, msg)           \
+    do {                                \
+        if (!(x)) {                     \
+            Logging::logError(msg);     \
+            Logging::logStacktrace();   \
+        }                               \
+    } while (false)                     \
+
+#endif
+
 #endif //SHAPESPACE_ASSERT_H

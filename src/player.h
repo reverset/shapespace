@@ -34,7 +34,7 @@ namespace PlayerSystems {
                 const auto mousePos = Universe::getMouseWorldPosition();
                 const auto vel = pos.directionTo(mousePos, 400);
 
-                // EntityDB::bullet(Combat::AttackInfo(10, Combat::DAMAGE_REGULAR, e), pos, vel);
+                EntityDB::bullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e), pos, vel);
             });
         }
     }

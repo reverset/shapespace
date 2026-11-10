@@ -74,6 +74,11 @@ namespace Universe {
 
     template<typename... Args>
     void removeComponent(const Entity entity) {
+        const bool alive = isAlive(entity);
+        if (!alive) {
+            ASSERT_OR_LOG(alive, "attempt to remove component from invalid entity");
+            return;
+        }
         ECSLayer::registry.remove<Args...>(entity);
     }
 

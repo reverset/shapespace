@@ -20,11 +20,11 @@ namespace EntityDB {
             RenderLayer(0),
             Velocity(velocity),
             Transform2d(position),
-            Transient(lifetime)
-            // Components::DamageSource{
-            //     attackInfo,
-            //     {Geometry::LocalBox{Vec2::zero(), Vec2(10, 10)}}
-            // }
+            Transient(lifetime),
+            Components::DamageSource{
+                damage,
+                {Geometry::LocalBox{Vec2::zero(), Vec2(10, 10)}}
+            }
         );
     }
 }

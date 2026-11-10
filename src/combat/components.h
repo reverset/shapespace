@@ -6,7 +6,6 @@
 
 #include "engine/geometry.h"
 #include "types.h"
-#include "engine/timer.h"
 
 namespace Components {
     class Health {
@@ -34,6 +33,10 @@ namespace Components {
             return alive;
         }
 
+        [[nodiscard]] bool isDead() const {
+            return !alive;
+        }
+
         [[nodiscard]] bool isImpervious() const {
             return impervious;
         }
@@ -42,16 +45,16 @@ namespace Components {
     };
 
     struct DamageSource {
-        Combat::DamageEffect attack;
+        Combat::DamageEffect effect;
         std::vector<Geometry::LocalBox> volumes;
-        Combat::HitPolicy policy;
+        Combat::HitPolicy policy; // TODO
     };
 
     struct HurtRegion {
         Geometry::LocalBox box;
         float damageMultiplier = 1.0f;
 
-        int priority = 0;
+        int priority = 0; // TODO
     };
 
     struct HurtRegions {

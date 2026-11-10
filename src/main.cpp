@@ -4,6 +4,7 @@
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "player.h"
+#include "combat/resolve.h"
 
 void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -33,6 +34,7 @@ int main() {
         RenderingSystems::registerAll();
         StandardComponentSystems::registerAll();
         PlayerSystems::registerAll();
+        CombatSystems::registerAll();
 
         AssetStore::init();
 
