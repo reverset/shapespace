@@ -30,15 +30,15 @@ namespace Combat {
 }
 
 namespace CombatSystems {
-    inline void checkHitAndHurtOverlap(entt::view<With<const Components::DamageSource>> sources) {
-        const auto hurtables = ECSLayer::registry.view<Components::Health, const Components::HurtRegions>();
+    inline void checkHitAndHurtOverlap(const entt::view<With<const Components::DamageSource, const Transform2d>>& sources) {
+        const auto hurtables = ECSLayer::registry.view<Components::Health, const Components::HurtRegions, const Transform2d>();
 
         // lol thats alot of loops
-        for (auto [sourceEntity, source] : sources.each()) {
-            for (auto [victimEntity, health, regions] : hurtables.each()) {
+        for (auto [sourceEntity, source, trans] : sources.each()) {
+            for (auto [victimEntity, health, regions, otherTrans] : hurtables.each()) {
                 for (auto& volume : source.volumes) {
-                    for (size_t i = 0; auto& region : regions.region) {
-                        if (volume.overlaps(region.box)) {
+                    for (size_t i = 0; auto& region : regions.regions) {
+                        if (volume.overlaps(trans.position, region.box, otherTrans.position)) {
                             auto desiredEffect = source.effect;
                             desiredEffect.damage *= region.damageMultiplier;
 
@@ -49,6 +49,8 @@ namespace CombatSystems {
                                 .info = desiredEffect,
                                 .hitRegion = i,
                             });
+
+                            Logging::log("HIT!!");
                         }
                     }
                 }
@@ -58,7 +60,7 @@ namespace CombatSystems {
 
     inline void registerAll() {
         Universe::onLateUpdate
-            .registerSystem<Components::DamageSource>(checkHitAndHurtOverlap);
+            .registerSystem<Components::DamageSource, Transform2d>(checkHitAndHurtOverlap);
     }
 }
 

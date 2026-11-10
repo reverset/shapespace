@@ -5,15 +5,20 @@
 
 namespace Geometry {
     struct LocalBox {
-        Vec2 offset;
         Vec2 dimensions;
+        Vec2 offset;
 
-        [[nodiscard]] bool overlaps(const LocalBox& other) const {
-            const bool overlapX = (offset.x < other.offset.x + other.dimensions.x) &&
-                            (offset.x + dimensions.x > other.offset.x);
+        explicit LocalBox(const Vec2& dim, const Vec2 offset = Vec2::zero()) : dimensions(dim), offset(offset) {}
 
-            const bool overlapY = (offset.y < other.offset.y + other.dimensions.y) &&
-                            (offset.y + dimensions.y > other.offset.y);
+        [[nodiscard]] bool overlaps(const Vec2 position, const LocalBox& other, const Vec2 otherPosition) const {
+            const Vec2 worldPosition = position + offset;
+            const Vec2 otherWorldPosition = otherPosition + other.offset;
+
+            const bool overlapX = (worldPosition.x < otherWorldPosition.x + other.dimensions.x) &&
+                            (worldPosition.x + dimensions.x > otherWorldPosition.x);
+
+            const bool overlapY = (worldPosition.y < otherWorldPosition.y + other.dimensions.y) &&
+                            (worldPosition.y + dimensions.y > otherWorldPosition.y);
 
             return overlapX && overlapY;
         }

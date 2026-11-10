@@ -73,11 +73,11 @@ struct Vec2 {
         return {NAN, NAN};
     }
 
-    static constexpr Vec2 fromInts(const std::uint32_t x, const std::uint32_t y) {
+    [[nodiscard]] static constexpr Vec2 fromInts(const std::uint32_t x, const std::uint32_t y) {
         return { static_cast<float>(x), static_cast<float>(y) };
     }
 
-    static constexpr Vec2 fromAngle(const float angle, const float magnitude) {
+    [[nodiscard]] static constexpr Vec2 fromAngle(const float angle, const float magnitude) {
         const float x = std::cos(angle);
         const float y = std::sin(angle);
 
@@ -85,9 +85,13 @@ struct Vec2 {
         return Vec2{x, y} * magnitude;
     }
 
-    static constexpr Vec2 randomDirection(const float magnitude) {
+    [[nodiscard]] static constexpr Vec2 randomDirection(const float magnitude) {
         const double angle = RandomGen::randomNormalized() * PI * 2;
         return fromAngle(static_cast<float>(angle), magnitude);
+    }
+
+    [[nodiscard]] static constexpr Vec2 square(const float val) {
+        return Vec2(val, val);
     }
 
     constexpr Vec2(const Vector2 other) {

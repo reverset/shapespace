@@ -23,7 +23,7 @@ namespace EntityDB {
             Transient(lifetime),
             Components::DamageSource{
                 damage,
-                {Geometry::LocalBox{Vec2::zero(), Vec2(10, 10)}}
+                {Geometry::LocalBox(Vec2::square(10))}
             }
         );
     }

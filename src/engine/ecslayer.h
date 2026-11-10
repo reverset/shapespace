@@ -2,6 +2,7 @@
 #ifndef SHAPESPACE_ECSLAYER_H
 #define SHAPESPACE_ECSLAYER_H
 
+#include <type_traits>
 
 #include "entt/entt.hpp"
 
@@ -20,7 +21,9 @@ namespace ECSLayer {
         entt::entity makeEntity(Args&&... args) {
         const auto entity = registry.create();
 
-        (registry.emplace<Args>(entity, std::forward<Args>(args)), ...);
+        // remove_cvref_t changes a type and if its a reference it'll remove it.
+        // for example if Sprite& is passed in, it'll take it as Sprite instead.
+        (registry.emplace<std::remove_cvref_t<Args>>(entity, std::forward<Args>(args)), ...);
 
         return entity;
     }

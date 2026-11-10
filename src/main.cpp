@@ -5,6 +5,7 @@
 #include "engine/universe.h"
 #include "player.h"
 #include "combat/resolve.h"
+#include "enemies/basicEnemy/BasicEnemy.h"
 
 void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -42,6 +43,8 @@ int main() {
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
 
         PlayerSystems::make(Vec2::zero());
+
+        Enemies::basicEnemy(Vec2(20, 0), 100);
 
     }, [] {});
 

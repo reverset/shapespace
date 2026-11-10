@@ -66,6 +66,8 @@ add_executable(shapespace
         src/engine/assert.h
         src/engine/geometry.h
         src/combat/resolve.h
+        src/enemies/basicEnemy/BasicEnemy.cpp
+        src/enemies/basicEnemy/BasicEnemy.h
 )
 
 target_include_directories(shapespace PRIVATE src)

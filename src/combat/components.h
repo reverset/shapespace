@@ -58,7 +58,7 @@ namespace Components {
     };
 
     struct HurtRegions {
-        std::vector<HurtRegion> region;
+        std::vector<HurtRegion> regions;
     };
 }
 

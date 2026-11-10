@@ -51,9 +51,14 @@ struct Sprite {
         this->tint = tint;
     }
 
-    Sprite& withShader(FragmentShader* shad) {
+    Sprite& setShader(FragmentShader* shad) {
         this->shader = shad;
 
+        return *this;
+    }
+
+    Sprite& setTint(const Color tint) {
+        this->tint = tint;
         return *this;
     }
 
