@@ -16,6 +16,7 @@ namespace Enemies {
 
         return Universe::makeEntity(
             Transform2d(position),
+            Velocity(),
             Sprite(tex).setTint(RED),
             RenderLayer(0),
             Components::HurtRegions{
@@ -25,6 +26,10 @@ namespace Enemies {
             BasicEnemy{}
         );
     }
+
+    using BasicEnemyComponents = With<const BasicEnemy, const Transform2d, Velocity, Components::Health>;
+
+    void processBasicEnemy(entt::view<BasicEnemyComponents>);
 }
 
 

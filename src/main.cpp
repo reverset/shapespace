@@ -5,6 +5,7 @@
 #include "engine/universe.h"
 #include "player.h"
 #include "combat/resolve.h"
+#include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 
 void setupBinds() {
@@ -32,12 +33,14 @@ int main() {
     Universe::init(640, 360, "Shape Space", [&] {
         setupBinds();
 
+        AssetStore::init();
+
         RenderingSystems::registerAll();
         StandardComponentSystems::registerAll();
         PlayerSystems::registerAll();
         CombatSystems::registerAll();
 
-        AssetStore::init();
+        Enemies::registerAll();
 
         Universe::onUpdate
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);

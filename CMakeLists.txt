@@ -68,6 +68,7 @@ add_executable(shapespace
         src/combat/resolve.h
         src/enemies/basicEnemy/BasicEnemy.cpp
         src/enemies/basicEnemy/BasicEnemy.h
+        src/enemies/enemies.h
 )
 
 target_include_directories(shapespace PRIVATE src)

@@ -74,10 +74,10 @@ public:
     }
 
     void doLoad() override {
-        getLogger().log("Loading texture. path=%s", path.c_str());
+        getLogger().log("Loading texture. path={}", path.c_str());
         texture = LoadTexture(path.c_str());
         if (!IsTextureValid(*texture)) {
-            getLogger().logWarn("Texture not found! path=%s", path.c_str());
+            getLogger().logWarn("Texture not found! path={}", path.c_str());
             texture = std::nullopt;
         }
     }
@@ -154,10 +154,10 @@ public:
     }
 
     void doLoad() override {
-        getLogger().log("Loading fragment shader. path=%s", path.c_str());
+        getLogger().log("Loading fragment shader. path={}", path.c_str());
         shader = LoadShader(nullptr, path.c_str());
         if (!IsShaderValid(*shader)) {
-            getLogger().logWarn("Shader not found! path=%s", path.c_str());
+            getLogger().logWarn("Shader not found! path={}", path.c_str());
             shader = std::nullopt;
         }
     }
@@ -297,7 +297,7 @@ public:
 
     void render(const char* text, const Vec2 position, const float fontSize, const float spacing, const Color color, bool center = false) {
         if (!isLoaded()) {
-            // Logging::log("Font not loaded. path=%s", path.c_str());
+            // Logging::log("Font not loaded. path={}", path.c_str());
             return;
         }
 
@@ -347,7 +347,7 @@ public:
             return dynamic_cast<T*>(it->second);
         }
 
-        getLogger().logWarn("Resource not found: %s", name.c_str());
+        getLogger().logWarn("Resource not found: {}", name.c_str());
 
         return std::nullopt;
     }

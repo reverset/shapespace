@@ -19,10 +19,19 @@ namespace AssetStore {
 
                 return rtex;
         }));
+
+        man->registerResource(
+            "bullet",
+            new TextureResource("bullet.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("blank");
+    }
+
+    inline TextureResource* getBulletTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("bullet");
     }
 };
 

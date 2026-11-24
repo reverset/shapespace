@@ -299,14 +299,14 @@ namespace StandardComponentSystems {
         const auto time = static_cast<float>(Universe::getGameTime());
         const auto shader = sprite.getShader();
         if (shader == nullptr) {
-            Logging::log("[AutoShaderGameTimeUpdate] sprite did not have a shader! sprite texture path=%s", sprite.texture->getPath().c_str());
+            Logging::log("[AutoShaderGameTimeUpdate] sprite did not have a shader! sprite texture path={}", sprite.texture->getPath().c_str());
             Universe::queueRemoveComponent<AutoShaderGameTimeUpdate>(e);
             return;
         }
 
         if (shad.id == -1) shad.id = shader->getFieldId("gameTime");
         if (shad.id == -1) {
-            Logging::log("Shader missing 'gameTime' field, but had the AutoShaderGameTimeUpdate component added. sprite path=%s", sprite.texture->getPath().c_str());
+            Logging::log("Shader missing 'gameTime' field, but had the AutoShaderGameTimeUpdate component added. sprite path={}", sprite.texture->getPath().c_str());
             Universe::queueRemoveComponent<AutoShaderGameTimeUpdate>(e);
             return;
         }
