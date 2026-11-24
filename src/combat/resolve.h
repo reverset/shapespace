@@ -3,6 +3,7 @@
 
 #include "components.h"
 #include "types.h"
+#include "engine/standardcomponents.h"
 #include "engine/universe.h"
 
 namespace Combat {
@@ -30,42 +31,62 @@ namespace Combat {
 }
 
 namespace CombatSystems {
-    inline void checkHitAndHurtOverlap(const entt::view<With<const Components::DamageSource, const Transform2d>>& sources) {
-        const auto hurtables = ECSLayer::registry.view<Components::Health, const Components::HurtRegions, const Transform2d>();
+    inline bool applyFirstOverlappingHit(
+        const Entity sourceEntity, const Components::DamageSource& source, const Vec2 sourcePosition,
+        const Entity targetEntity, const Components::HurtRegions& hurtRegions, const Vec2 targetPosition
+    ) {
+        for (const auto& volume : source.volumes) {
+            for (std::size_t i = 0; i < hurtRegions.regions.size(); ++i) {
+                const auto& region = hurtRegions.regions[i];
+                if (!volume.overlaps(sourcePosition, region.box, targetPosition)) continue;
 
-        // lol thats alot of loops
+                auto desiredEffect = source.effect;
+                desiredEffect.damage *= region.damageMultiplier;
+
+                const auto resolution = Combat::resolve(Combat::DamageRequest{
+                    .source = sourceEntity,
+                    .instigator = source.effect.instigator,
+                    .target = targetEntity,
+                    .info = desiredEffect,
+                    .hitRegion = i,
+                });
+
+                if (resolution.valid) return true;
+            }
+        }
+
+        return false;
+    }
+
+    inline void checkHitAndHurtOverlap(const entt::view<With<Components::DamageSource, const Transform2d>>& sources) {
+        const auto hurtables = ECSLayer::registry.view<const Components::Health, const Components::HurtRegions, const Transform2d>();
+        const auto gameTime = Universe::getGameTime();
+
         for (auto [sourceEntity, source, trans] : sources.each()) {
+            if (source.hasReachedHitLimit()) continue;
+
+            const bool destroyOnHit = ECSLayer::registry.all_of<Components::DestroyOnHit>(sourceEntity);
             for (auto [victimEntity, health, regions, otherTrans] : hurtables.each()) {
-                for (auto& volume : source.volumes) {
-                    for (size_t i = 0; auto& region : regions.regions) {
-                        if (volume.overlaps(trans.position, region.box, otherTrans.position)) {
-                            auto desiredEffect = source.effect;
-                            desiredEffect.damage *= region.damageMultiplier;
+                if (regions.layer != source.effect.targetLayer || health.isDead()) continue;
+                if (!source.canHitTarget(victimEntity, gameTime)) continue;
+                if (!applyFirstOverlappingHit(sourceEntity, source, trans.position, victimEntity, regions, otherTrans.position)) continue;
 
-                            const auto resolution = Combat::resolve(Combat::DamageRequest{
-                                .source = sourceEntity,
-                                .instigator = source.effect.instigator,
-                                .target = victimEntity,
-                                .info = desiredEffect,
-                                .hitRegion = i,
-                            });
+                source.recordHit(victimEntity, gameTime);
+                Logging::log("HIT!!");
 
-                            if (resolution.valid && ECSLayer::registry.all_of<Components::DestroyOnHit>(sourceEntity)) {
-                                Universe::queueDestroy(sourceEntity);
-                                // TODO count the bullet as 'consumed' to avoid more hits
-                            }
-
-                            Logging::log("HIT!!");
-                        }
-                    }
+                if (destroyOnHit) {
+                    Universe::queueDestroy(sourceEntity);
+                    break;
                 }
+
+                if (source.hasReachedHitLimit()) break;
             }
         }
     }
 
     inline void registerAll() {
         Universe::onLateUpdate
-            .registerSystem<Components::DamageSource, Transform2d>(checkHitAndHurtOverlap);
+            .registerSystem<Components::DamageSource, const Transform2d>(checkHitAndHurtOverlap);
     }
 }
 

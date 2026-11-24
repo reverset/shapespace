@@ -13,6 +13,7 @@ struct Player {};
 namespace PlayerSystems {
     inline Entity make(const Vec2 position) {
         const auto res = AssetStore::getBlankTexture(); // TODO
+        const auto hitboxSize = res->getDimensions();
 
         return Universe::makeEntity(
             Sprite(res),
@@ -20,7 +21,11 @@ namespace PlayerSystems {
             Transform2d(position),
 
             Player{},
-            Components::Health(100)
+            Components::Health(100),
+            Components::HurtRegions{
+                .layer = Combat::DamageLayer::Player,
+                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(hitboxSize, hitboxSize * -0.5f) } }
+            }
         );
     }
 
@@ -34,7 +39,9 @@ namespace PlayerSystems {
                 const auto mousePos = Universe::getMouseWorldPosition();
                 const auto vel = pos.directionTo(mousePos, 400);
 
-                EntityDB::bullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e), pos, vel);
+                EntityDB::bullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e),
+                    pos, vel, SKYBLUE
+                );
             });
         }
     }

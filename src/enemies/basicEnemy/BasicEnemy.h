@@ -9,7 +9,10 @@
 #include "../../combat/components.h"
 
 namespace Enemies {
-    struct BasicEnemy {};
+    struct BasicEnemy {
+        Timestamp lastFired;
+        Duration shootCooldown;
+    };
 
     inline Entity basicEnemy(const Vec2 position, const uint32_t health) {
         const auto tex = AssetStore::getBlankTexture(); // TODO
@@ -20,14 +23,15 @@ namespace Enemies {
             Sprite(tex).setTint(RED),
             RenderLayer(0),
             Components::HurtRegions{
-                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(10)) } }
+                .layer = Combat::DamageLayer::Enemy,
+                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(10), Vec2::square(-5)) } }
             },
             Components::Health(health),
-            BasicEnemy{}
+            BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) }
         );
     }
 
-    using BasicEnemyComponents = With<const BasicEnemy, const Transform2d, Velocity, Components::Health>;
+    using BasicEnemyComponents = With<BasicEnemy, const Transform2d, Velocity, Components::Health>;
 
     void processBasicEnemy(entt::view<BasicEnemyComponents>);
 }

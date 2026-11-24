@@ -2,6 +2,7 @@
 #define SHAPESPACE_COMBAT_COMPONENTS_H
 
 #include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 #include "engine/geometry.h"
@@ -47,7 +48,14 @@ namespace Components {
     struct DamageSource {
         Combat::DamageEffect effect;
         std::vector<Geometry::LocalBox> volumes;
-        Combat::HitPolicy policy; // TODO
+        Combat::HitPolicy policy{};
+
+        std::unordered_map<Entity, double> lastHitTimes{};
+        std::uint64_t totalHits = 0;
+
+        [[nodiscard]] bool hasReachedHitLimit() const;
+        [[nodiscard]] bool canHitTarget(Entity target, double gameTime) const;
+        void recordHit(Entity target, double gameTime);
     };
 
     struct HurtRegion {
@@ -58,6 +66,7 @@ namespace Components {
     };
 
     struct HurtRegions {
+        Combat::DamageLayer layer;
         std::vector<HurtRegion> regions;
     };
 

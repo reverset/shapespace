@@ -26,7 +26,7 @@ namespace Combat {
     struct DamageEffect {
         Amount damage;
         DamageKind kind;
-        DamageLayer layer;
+        DamageLayer targetLayer;
 
         Entity instigator;
         std::optional<Color> colorOverride;
@@ -34,10 +34,10 @@ namespace Combat {
         explicit DamageEffect(
             const uint32_t damage,
             const DamageKind kind,
-            const DamageLayer layer,
+            const DamageLayer targetLayer,
             const Entity instigator = entt::null,
             const std::optional<Color>& colorOverride = std::nullopt
-        ) : damage(damage), kind(kind), layer(layer), instigator(instigator), colorOverride(colorOverride) {}
+        ) : damage(damage), kind(kind), targetLayer(targetLayer), instigator(instigator), colorOverride(colorOverride) {}
 
         DamageEffect& setDamage(const Amount damage) {
             this->damage = damage;
@@ -52,6 +52,7 @@ namespace Combat {
 
     struct HitPolicy {
         HitMode mode = HitMode::OncePerTarget;
+        // Total valid hits across all targets for this damage source.
         std::optional<std::uint32_t> maxHits;
         Duration interval = Duration::zero();
     };

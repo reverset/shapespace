@@ -4,9 +4,12 @@
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "player.h"
+#include "combat/components.h"
 #include "combat/resolve.h"
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
+
+constexpr bool SHOW_HIT_OUTLINES = false;
 
 void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -28,6 +31,29 @@ void setupBinds() {
     });
 }
 
+#ifndef NDEBUG
+static void drawCombatBoxOutlines() {
+    const auto drawOutline = [](const Geometry::LocalBox& box, const Vec2 position, const float thickness, const Color color) {
+        const auto topLeft = position + box.offset;
+        DrawRectangleLinesEx({topLeft.x, topLeft.y, box.dimensions.x, box.dimensions.y}, thickness, color);
+    };
+
+    const auto hurtboxes = ECSLayer::registry.view<const Components::HurtRegions, const Transform2d>();
+    for (const auto [entity, hurtRegions, transform] : hurtboxes.each()) {
+        for (const auto& region : hurtRegions.regions) {
+            drawOutline(region.box, transform.position, 2.0f, SKYBLUE);
+        }
+    }
+
+    const auto hitboxes = ECSLayer::registry.view<const Components::DamageSource, const Transform2d>();
+    for (const auto [entity, damageSource, transform] : hitboxes.each()) {
+        for (const auto& volume : damageSource.volumes) {
+            drawOutline(volume, transform.position, 1.0f, ORANGE);
+        }
+    }
+}
+#endif
+
 int main() {
 
     Universe::init(640, 360, "Shape Space", [&] {
@@ -40,6 +66,10 @@ int main() {
         PlayerSystems::registerAll();
         CombatSystems::registerAll();
 
+#ifndef NDEBUG
+        if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);
+#endif
+
         Enemies::registerAll();
 
         Universe::onUpdate
@@ -47,7 +77,7 @@ int main() {
 
         PlayerSystems::make(Vec2::zero());
 
-        Enemies::basicEnemy(Vec2(20, 0), 100);
+        Enemies::basicEnemy(Vec2(200, 0), 100);
 
     }, [] {});
 
