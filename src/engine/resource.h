@@ -318,6 +318,11 @@ struct FontConfig {
 
     explicit FontConfig(TextFont* font, const float fontSize, const float spacing, const bool center) : font(font), fontSize(fontSize), spacing(spacing), center(center) {}
 
+    static FontConfig& getDefaultFontConfig() {
+        static FontConfig defaultFontConfig(TextFont::getDefaultFont(), 16, 4, true);
+        return defaultFontConfig;
+    }
+
     void render(const char* text, const Vec2 position, const Color color) const {
         font->render(text, position, fontSize, spacing, color, center);
     }

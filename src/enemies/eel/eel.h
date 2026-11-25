@@ -1,6 +1,6 @@
 #ifndef SHAPESPACE_EEL_H
 #define SHAPESPACE_EEL_H
-#include "assetstore.h"
+
 #include "combat/components.h"
 #include "engine/ecslayer.h"
 #include "engine/standardcomponents.h"
@@ -13,25 +13,9 @@ namespace Enemies {
         Timestamp lastTargetPickDuringDrift;
     };
 
-    inline Entity eel(const Vec2 position, const uint32_t health) {
-        const auto tex = AssetStore::getEelTexture();
+    Entity eel(Vec2 position, uint32_t health);
 
-        return Universe::makeEntity(
-            Transform2d(position),
-            Velocity(),
-            Sprite(tex).setScale(2.0f),
-            RenderLayer(0),
-            Components::HurtRegions{
-                .layer = Combat::DamageLayer::Enemy,
-                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(30), Vec2::square(-15)) } }
-            },
-            Components::Health(health),
-            BezierSpine::zeroed(),
-            Eel{ .target = position, .lastTargetPickDuringDrift = Timestamp::longAgo() }
-        );
-    }
-
-    using EelComponents = With<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine>;
+    using EelComponents = With<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine, Components::HurtRegions>;
 
     void processEel(const entt::view<EelComponents>&);
 }

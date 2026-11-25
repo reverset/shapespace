@@ -72,6 +72,8 @@ add_executable(shapespace
         src/enemies/enemyUtils.h
         src/enemies/eel/eel.cpp
         src/enemies/eel/eel.h
+        src/popupText.cpp
+        src/popupText.h
 )
 
 target_include_directories(shapespace PRIVATE src)

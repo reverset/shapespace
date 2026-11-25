@@ -7,12 +7,20 @@
 #include "engine/universe.h"
 
 namespace Combat {
-    DamageResult resolve(const DamageRequest& req) {
+    inline DamageResult resolve(const DamageRequest& req) {
         if (auto* targetHealth = ECSLayer::registry.try_get<Components::Health>(req.target)) {
             if (targetHealth->isDead()) return DamageResult{ .request = req, .valid = false };
 
             if (targetHealth->isImpervious()) {
-                // TODO impervious indicator
+                if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) {
+                    Universe::defer([position = sourceTrans->position] {
+                        EntityDB::popupText(
+                            std::format("Impervious!"),
+                            FontConfig::getDefaultFontConfig(),
+                            position, GOLD,
+                            UtiltiyEntities::PopupStyle::Pop);
+                    });
+                }
 
                 DamageRequest desired = req;
                 desired.info.setDamage(0);
@@ -22,6 +30,18 @@ namespace Combat {
             targetHealth->applyDamage(req.info.damage);
             bool fatal = false;
             if (targetHealth->isDead()) fatal = true;
+
+            if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) {
+                Universe::defer([damage = req.info.damage, position = sourceTrans->position] {
+                    const std::string bangs(RandomGen::random(0, 2), '!');
+
+                    EntityDB::popupText(
+                        std::format("{}{}", damage, bangs),
+                        FontConfig::getDefaultFontConfig(),
+                        position, WHITE,
+                        UtiltiyEntities::PopupStyle::Pop);
+                });
+            }
 
             return DamageResult{ .request = req, .valid = true, .fatal = fatal };
         }

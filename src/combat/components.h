@@ -18,6 +18,11 @@ namespace Components {
     public:
         explicit Health(uint32_t maxHealth);
 
+        Health& setImpervious(const bool impervious) {
+            this->impervious = impervious;
+            return *this;
+        }
+
         [[nodiscard]] uint32_t getCurrentHealth() const {
             return health;
         }

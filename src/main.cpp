@@ -4,6 +4,7 @@
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "player.h"
+#include "popupText.h"
 #include "combat/components.h"
 #include "combat/resolve.h"
 #include "enemies/enemies.h"
@@ -65,6 +66,7 @@ int main() {
         StandardComponentSystems::registerAll();
         PlayerSystems::registerAll();
         CombatSystems::registerAll();
+        UtiltiyEntities::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);

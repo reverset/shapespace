@@ -21,7 +21,7 @@ namespace PlayerSystems {
             Transform2d(position),
 
             Player{},
-            Components::Health(100),
+            Components::Health(100).setImpervious(true),
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Player,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(hitboxSize, hitboxSize * -0.5f) } }
