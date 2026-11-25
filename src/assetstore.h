@@ -29,6 +29,11 @@ namespace AssetStore {
             "eel",
             new TextureResource("eel1.png")
         );
+
+        man->registerResource(
+            "jetbrains-mono-regular",
+            new TextFont("fonts/jetbrainsmono/fonts/ttf/JetBrainsMono-Regular.ttf")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -41,6 +46,10 @@ namespace AssetStore {
 
     inline TextureResource* getEelTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("eel");
+    }
+
+    inline TextFont* getJetbrainsMonoRegular() {
+        return *Universe::getResourceManager()->getResource<TextFont>("jetbrains-mono-regular");
     }
 };
 

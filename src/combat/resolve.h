@@ -12,11 +12,11 @@ namespace Combat {
             if (targetHealth->isDead()) return DamageResult{ .request = req, .valid = false };
 
             if (targetHealth->isImpervious()) {
-                if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) {
+                if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) { // needs refactoring
                     Universe::defer([position = sourceTrans->position] {
                         EntityDB::popupText(
                             std::format("Impervious!"),
-                            FontConfig::getDefaultFontConfig(),
+                            FontConfig(AssetStore::getJetbrainsMonoRegular(), 12, 0.4, true),
                             position, GOLD,
                             UtiltiyEntities::PopupStyle::Pop);
                     });
@@ -37,7 +37,7 @@ namespace Combat {
 
                     EntityDB::popupText(
                         std::format("{}{}", damage, bangs),
-                        FontConfig::getDefaultFontConfig(),
+                        FontConfig(AssetStore::getJetbrainsMonoRegular(), 16, 2, true),
                         position, WHITE,
                         UtiltiyEntities::PopupStyle::Pop);
                 });
