@@ -9,7 +9,7 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 
-constexpr bool SHOW_HIT_OUTLINES = false;
+constexpr bool SHOW_HIT_OUTLINES = true;
 
 void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -35,7 +35,7 @@ void setupBinds() {
 static void drawCombatBoxOutlines() {
     const auto drawOutline = [](const Geometry::LocalBox& box, const Vec2 position, const float thickness, const Color color) {
         const auto topLeft = position + box.offset;
-        DrawRectangleLinesEx({topLeft.x, topLeft.y, box.dimensions.x, box.dimensions.y}, thickness, color);
+        DrawRectangleLinesEx({.x = topLeft.x, .y = topLeft.y, .width = box.dimensions.x, .height = box.dimensions.y}, thickness, color);
     };
 
     const auto hurtboxes = ECSLayer::registry.view<const Components::HurtRegions, const Transform2d>();
@@ -78,6 +78,7 @@ int main() {
         PlayerSystems::make(Vec2::zero());
 
         Enemies::basicEnemy(Vec2(200, 0), 100);
+        Enemies::eel(Vec2(100, 100), 100);
 
     }, [] {});
 

@@ -8,6 +8,8 @@
 #include <string>
 #include <stdexcept>
 #include <cmath>
+#include <concepts>
+#include <numbers>
 #include <type_traits>
 
 #include "raylib.h"
@@ -42,6 +44,55 @@ namespace GameUtil {
     template <typename T>
     [[nodiscard]] constexpr T lerp(const T val, const T target, const T delta) {
         return val + (target - val) * delta;
+    }
+
+    namespace detail {
+        template <std::floating_point T>
+        [[nodiscard]] constexpr T wrap(T value, T min, T max) {
+            if (value >= min && value < max) return value;
+
+            const T period = max - min;
+            const T result = value < min
+                ? max + std::fmod(value - min, period)
+                : min + std::fmod(value - max, period);
+            return result == max ? min : result;
+        }
+
+        template <std::floating_point T>
+        [[nodiscard]] constexpr T wrappedDelta(T val, T target, T min, T max) {
+            const T distance = target - val;
+            const T half = (max - min) / 2;
+            if (distance > half) return (target - max) + (min - val);
+            if (distance < -half) return (max - val) + (target - min);
+            return distance;
+        }
+    }
+
+    template <std::floating_point T>
+    [[nodiscard]] constexpr T moveTowardsWrapped(T val, T target, T delta, T min, T max) {
+        val = detail::wrap(val, min, max);
+        target = detail::wrap(target, min, max);
+        const T distance = detail::wrappedDelta(val, target, min, max);
+        if (delta >= std::abs(distance)) return target;
+        return detail::wrap(val + std::copysign(delta, distance), min, max);
+    }
+
+    template <std::floating_point T>
+    [[nodiscard]] constexpr T lerpWrapped(T val, T target, T factor, T min, T max) {
+        val = detail::wrap(val, min, max);
+        target = detail::wrap(target, min, max);
+        if (factor == 1) return target;
+        return detail::wrap(val + detail::wrappedDelta(val, target, min, max) * factor, min, max);
+    }
+
+    template <std::floating_point T>
+    [[nodiscard]] constexpr T moveTowardsAngle(T val, T target, T delta) {
+        return moveTowardsWrapped(val, target, delta, -std::numbers::pi_v<T>, std::numbers::pi_v<T>);
+    }
+
+    template <std::floating_point T>
+    [[nodiscard]] constexpr T lerpAngle(T val, T target, T factor) {
+        return lerpWrapped(val, target, factor, -std::numbers::pi_v<T>, std::numbers::pi_v<T>);
     }
 
     template <typename T>

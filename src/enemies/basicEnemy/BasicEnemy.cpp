@@ -4,11 +4,14 @@
 #include "enemies/enemyUtils.h"
 
 namespace Enemies {
-    const float SPEED = 50.0f; // perhaps an enemy properties component
-    const float BULLET_SPEED = 200.0f;
-    const float ACCEL = 300.0f;
+    constexpr float SPEED = 50.0f; // perhaps an enemy properties component
+    constexpr float BULLET_SPEED = 200.0f;
+    constexpr float ACCEL = 300.0f;
 
-    void processBasicEnemy(const entt::view<BasicEnemyComponents> view) {
+    constexpr float STOPPING_DIST = 100.0f;
+    constexpr float STOPPING_DIST_SQ = STOPPING_DIST * STOPPING_DIST;
+
+    void processBasicEnemy(const entt::view<BasicEnemyComponents>& view) {
         auto [player, pview] = getPlayer<const Transform2d>();
 
         if (player == entt::null) {
@@ -18,9 +21,16 @@ namespace Enemies {
         const auto playerPos = pview.get<const Transform2d>(player).position;
 
         for (auto [entity, enemy, trans, vel, health] : view.each()) {
+            if (health.isDead()) continue;
+
             const auto direction = trans.position.directionTo(playerPos, SPEED);
 
-            vel.velocity = vel.velocity.moveTowards(direction, Universe::getScaledDeltaTime() * ACCEL);
+            if (trans.position.distanceSquared(playerPos) > STOPPING_DIST_SQ) {
+                vel.velocity = vel.velocity.moveTowards(direction, Universe::getScaledDeltaTime() * ACCEL);
+            } else {
+                vel.velocity = vel.velocity.moveTowardsMagnitude(0, Universe::getScaledDeltaTime() * ACCEL);
+            }
+
 
             if (enemy.lastFired.hasElapsed(enemy.shootCooldown)) {
                 enemy.lastFired = Timestamp::now();

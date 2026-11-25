@@ -108,6 +108,14 @@ struct Vec2 {
         return (other - *this).resize(scale);
     }
 
+    [[nodiscard]] constexpr float distanceSquared(const Vec2& other) const {
+        const float dx = other.x - x;
+        const float dy = other.x - x;
+
+        return dx*dx + dy*dy;
+    }
+
+
     [[nodiscard]] constexpr bool isNan() const {
         return std::isnan(x) || std::isnan(y);
     }

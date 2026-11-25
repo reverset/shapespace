@@ -1,6 +1,11 @@
 #ifndef GAME_STANDARDCOMPONENTS_H
 #define GAME_STANDARDCOMPONENTS_H
 
+#include <algorithm>
+#include <array>
+#include <raylib.h>
+#include <rlgl.h>
+
 #include "event.h"
 #include "vec.h"
 
@@ -29,6 +34,9 @@ struct Sprite {
     TextureResource* texture;
     Vec2 offset = {0, 0};
     Color tint = WHITE;
+    float scale = 1.0f;
+    bool flipped_h = false;
+    bool flipped_v = false;
     FragmentShader* shader = nullptr;
 
     explicit Sprite(TextureResource* texture) {
@@ -62,6 +70,11 @@ struct Sprite {
         return *this;
     }
 
+    Sprite& setScale(const float scale) {
+        this->scale = scale;
+        return *this;
+    }
+
     [[nodiscard]] FragmentShader* getShader() const {
         return shader;
     }
@@ -70,14 +83,22 @@ struct Sprite {
         return shader != nullptr;
     }
 
-    void render(const Vec2 pos, const float rotation, const float scale) const {
-        if (hasShader()) {
-            getShader()->begin();
-            texture->renderEx(pos, offset, rotation, scale, tint);
-            getShader()->end();
-        } else {
-            texture->renderEx(pos, offset, rotation, scale, tint);
-        }
+    void render(const Vec2 pos, const float rotation, const float p_scale) const {
+        if (hasShader()) getShader()->begin();
+        texture->renderEx(pos, offset, rotation, p_scale * scale, tint, flipped_h, flipped_v);
+        if (hasShader()) getShader()->end();
+    }
+};
+
+struct BezierSpine {
+    Vec2 start;
+    Vec2 control1;
+    Vec2 control2;
+    Vec2 end;
+    float halfWidth;
+
+    [[nodiscard]] static BezierSpine zeroed() {
+        return BezierSpine{ .start = Vec2::zero(), .control1 = Vec2::zero(), .control2 = Vec2::zero(), .end = Vec2::zero(), .halfWidth = 0.0f };
     }
 };
 
@@ -363,6 +384,75 @@ namespace RenderingSystems {
         }
     }
 
+    // adapted from raylib example: https://www.raylib.com/examples/textures/loader.html?name=textures_textured_curve
+    inline void drawCurvedSprite(const Sprite& sprite, const Transform2d& trans, const BezierSpine spine) {
+        const auto texture = sprite.texture->getTexture();
+        if (!texture || !IsTextureValid(*texture)) throw std::runtime_error("attempt to render unloaded resource");
+
+        constexpr int segments = 16;
+        struct Sample {
+            Vec2 center = Vec2::zero();
+            float distance = 0.0f;
+        };
+        std::array<Sample, segments + 1> samples;
+        samples[0].center = spine.start;
+        for (int i = 1; i <= segments; ++i) {
+            const float t = static_cast<float>(i) / segments;
+            samples[i].center = GetSplinePointBezierCubic(spine.start, spine.control1, spine.control2, spine.end, t);
+            samples[i].distance = samples[i - 1].distance + (samples[i].center - samples[i - 1].center).magnitude();
+        }
+        const float length = samples.back().distance;
+        if (length == 0.0f) return;
+
+        float startU = sprite.offset.x / texture->width;
+        float endU = startU + 1.0f;
+        float topV = sprite.offset.y / texture->height;
+        float bottomV = topV + 1.0f;
+        if (sprite.flipped_h) std::swap(startU, endU);
+        if (sprite.flipped_v) std::swap(topV, bottomV);
+        const auto vertex = [](Vec2 point, float u, float v) {
+            rlTexCoord2f(u, v);
+            rlVertex2f(point.x, point.y);
+        };
+
+        if (sprite.hasShader()) sprite.getShader()->begin();
+        rlPushMatrix();
+        rlTranslatef(trans.position.x, trans.position.y, 0.0f);
+        rlRotatef(trans.rotation * RAD2DEG, 0.0f, 0.0f, 1.0f);
+        const float scale = trans.scale * sprite.scale;
+        rlScalef(scale, scale, 1.0f);
+        rlSetTexture(texture->id);
+        rlBegin(RL_QUADS);
+        rlColor4ub(sprite.tint.r, sprite.tint.g, sprite.tint.b, sprite.tint.a);
+        rlNormal3f(0.0f, 0.0f, 1.0f);
+
+        Vec2 previousTop = spine.start;
+        Vec2 previousBottom = spine.start;
+        float previousU = startU;
+        for (int i = 0; i <= segments; ++i) {
+            // Adjacent quads share this cross-section, including at tight bends.
+            const Vec2 tangent = samples[std::min(i + 1, segments)].center - samples[std::max(i - 1, 0)].center;
+            const Vec2 side = Vec2(-tangent.y, tangent.x).resize(spine.halfWidth);
+            const Vec2 top = samples[i].center - side;
+            const Vec2 bottom = samples[i].center + side;
+            const float u = std::lerp(startU, endU, samples[i].distance / length);
+            if (i > 0) {
+                vertex(previousTop, previousU, topV);
+                vertex(previousBottom, previousU, bottomV);
+                vertex(bottom, u, bottomV);
+                vertex(top, u, topV);
+            }
+            previousTop = top;
+            previousBottom = bottom;
+            previousU = u;
+        }
+        rlEnd();
+        rlSetTexture(0);
+        rlPopMatrix();
+        if (sprite.hasShader()) sprite.getShader()->end();
+    }
+
+
     inline void renderSprites() {
         const auto renderables = ECSLayer::registry.group<RenderLayer>(entt::get<Transform2d, Sprite>);
 
@@ -371,8 +461,12 @@ namespace RenderingSystems {
             return lhs.layer < rhs.layer;
         }, entt::insertion_sort{});
 
-        for (auto [_, _a, trans, sprite] : renderables.each()) {
-            sprite.render(trans.position, trans.rotation, trans.scale);
+        for (auto [entity, _a, trans, sprite] : renderables.each()) {
+            if (const auto* spine = ECSLayer::registry.try_get<BezierSpine>(entity)) {
+                drawCurvedSprite(sprite, trans, *spine);
+            } else {
+               sprite.render(trans.position, trans.rotation, trans.scale);
+            }
         }
     }
 

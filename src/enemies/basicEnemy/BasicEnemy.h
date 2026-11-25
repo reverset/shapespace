@@ -24,7 +24,7 @@ namespace Enemies {
             RenderLayer(0),
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Enemy,
-                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(10), Vec2::square(-5)) } }
+                .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
             Components::Health(health),
             BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) }
@@ -33,7 +33,7 @@ namespace Enemies {
 
     using BasicEnemyComponents = With<BasicEnemy, const Transform2d, Velocity, Components::Health>;
 
-    void processBasicEnemy(entt::view<BasicEnemyComponents>);
+    void processBasicEnemy(const entt::view<BasicEnemyComponents>&);
 }
 
 

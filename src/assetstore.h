@@ -24,6 +24,11 @@ namespace AssetStore {
             "bullet",
             new TextureResource("bullet.png")
         );
+
+        man->registerResource(
+            "eel",
+            new TextureResource("eel1.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -32,6 +37,10 @@ namespace AssetStore {
 
     inline TextureResource* getBulletTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("bullet");
+    }
+
+    inline TextureResource* getEelTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("eel");
     }
 };
 

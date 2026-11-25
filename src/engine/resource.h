@@ -118,7 +118,8 @@ public:
         renderEx(pos, Vec2::zero(), rotation, scale, tint);
     }
 
-    void renderEx(const Vec2 pos, const Vec2 offset, const float rotation, const float scale, const Color& tint) {
+    void renderEx(const Vec2 pos, const Vec2 offset, const float rotation, const float scale, const Color& tint,
+                  const bool flipped_h = false, const bool flipped_v = false) {
         // TODO, draw default 'missing texture' texture
         if (!isLoaded()) throw std::runtime_error("attempt to render unloaded resource");
 
@@ -129,7 +130,7 @@ public:
         const auto sh = h * scale;
 
         DrawTexturePro(*texture,
-            {offset.x, offset.y, w, h},
+            {offset.x, offset.y, flipped_h ? -w : w, flipped_v ? -h : h},
             {pos.x, pos.y, sw, sh},
             {sw*0.5f, sh*0.5f},
             rotation * RAD2DEG,

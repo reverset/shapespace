@@ -70,6 +70,8 @@ add_executable(shapespace
         src/enemies/basicEnemy/BasicEnemy.h
         src/enemies/enemies.h
         src/enemies/enemyUtils.h
+        src/enemies/eel/eel.cpp
+        src/enemies/eel/eel.h
 )
 
 target_include_directories(shapespace PRIVATE src)
