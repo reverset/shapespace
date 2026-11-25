@@ -7,6 +7,7 @@
 #include "engine/vec.h"
 
 #include "assetstore.h"
+#include "particlePresets.h"
 #include "combat/components.h"
 #include "combat/types.h"
 #include "engine/geometry.h"
@@ -16,14 +17,15 @@ namespace EntityDB {
         const auto res = AssetStore::getBulletTexture();
 
         return Universe::makeEntity(
-            Sprite(res, tint),
+            Sprite(res, tint).setScale(0.4f),
             RenderLayer(0),
             Velocity(velocity),
             Transform2d(position, velocity.toAngle()),
             Transient(lifetime),
             Components::DamageSource{
-                damage,
-                {Geometry::LocalBox(Vec2::square(10), Vec2::square(-5))}
+                .effect = damage,
+                .volumes = {Geometry::LocalBox(Vec2::square(10), Vec2::square(-5))},
+                .hitParticles = ParticleDB::bigSparks(),
             },
             Components::DestroyOnHit{}
         );

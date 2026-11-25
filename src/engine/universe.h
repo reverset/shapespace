@@ -47,7 +47,7 @@ namespace Universe {
 
     bool isBusy();
 
-    inline bool isAlive(const Entity entity) {
+    inline bool isValid(const Entity entity) {
         return ECSLayer::registry.valid(entity);
     }
 
@@ -66,7 +66,7 @@ namespace Universe {
 
     inline void queueDestroy(const Entity entity) {
         defer([=] {
-            if (isAlive(entity)) {
+            if (isValid(entity)) {
                 destroyEntity(entity);
             }
         });
@@ -74,7 +74,7 @@ namespace Universe {
 
     template<typename... Args>
     void removeComponent(const Entity entity) {
-        const bool alive = isAlive(entity);
+        const bool alive = isValid(entity);
         if (!alive) {
             ASSERT_OR_LOG(alive, "attempt to remove component from invalid entity");
             return;
@@ -85,7 +85,9 @@ namespace Universe {
     template<typename... Args>
     void queueRemoveComponent(const Entity entity) {
         defer([=] {
-            ECSLayer::registry.remove<Args...>(entity);
+            if (isValid(entity)) {
+                ECSLayer::registry.remove<Args...>(entity);
+            }
         });
     }
 

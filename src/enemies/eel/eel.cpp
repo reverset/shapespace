@@ -64,7 +64,9 @@ namespace Enemies {
             sprite,
             RenderLayer(0),
             std::move(hurt),
-            Components::Health(health), spine, eelState);
+            Components::Health(health), spine, eelState,
+            Components::PostMortem{ .destroy = true }
+        );
     }
 
     void processEel(const entt::view<EelComponents>& view) {

@@ -8,6 +8,7 @@
 
 #include "ecslayer.h"
 #include "event.h"
+#include "particles.h"
 
 namespace Universe {
     static std::deque<std::function<void()>> deferredActions;
@@ -71,6 +72,7 @@ namespace Universe {
         deferredActions.clear();
         Events::clearAllListeners();
         ECSLayer::registry.clear();
+        Particles::clear();
 
         deferredActions.clear();
 

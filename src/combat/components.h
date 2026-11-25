@@ -50,10 +50,16 @@ namespace Components {
         void applyDamage(uint32_t damage);
     };
 
+    struct PostMortem {
+        bool destroy;
+        std::function<void(Entity)> onDeath = [](Entity){};
+    };
+
     struct DamageSource {
         Combat::DamageEffect effect;
         std::vector<Geometry::LocalBox> volumes;
         Combat::HitPolicy policy{};
+        Particles::EffectRef hitParticles = nullptr;
 
         std::unordered_map<Entity, double> lastHitTimes{};
         std::uint64_t totalHits = 0;

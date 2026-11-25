@@ -1,6 +1,7 @@
 
 #include "assetstore.h"
 #include "entities.h"
+#include "engine/particles.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "player.h"
@@ -10,9 +11,9 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 
-constexpr bool SHOW_HIT_OUTLINES = true;
+constexpr bool SHOW_HIT_OUTLINES = false;
 
-void setupBinds() {
+static void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
     //     .keyboard = [] { return IsKeyDown(KEY_A); },
     // });
@@ -67,6 +68,7 @@ int main() {
         PlayerSystems::registerAll();
         CombatSystems::registerAll();
         UtiltiyEntities::registerAll();
+        Particles::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);
@@ -81,6 +83,8 @@ int main() {
 
         Enemies::basicEnemy(Vec2(200, 0), 100);
         Enemies::eel(Vec2(100, 100), 100);
+
+        StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
 
     }, [] {});
 

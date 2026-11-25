@@ -30,6 +30,9 @@ namespace UtiltiyEntities {
     }
 
     void registerAll() {
+        Universe::onUpdate
+            .registerSystemNoView<FadeOverTime, PopupText>(StandardComponentSystems::fadeOverTime<PopupText>);
+
         Universe::onRender2d
             .registerSystem<const PopupText, const Transform2d, const Transient>(drawPopupText);
     }

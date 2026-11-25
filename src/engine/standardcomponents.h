@@ -274,14 +274,16 @@ namespace StandardComponentSystems {
         vel.velocity += force.force * Universe::getScaledDeltaTime();
     }
 
-    inline void fadeOverTime(const Entity e, const FadeOverTime& time, Sprite& sprite) {
+    // works on any component with a tint, such as Sprite
+    template <typename Tinted>
+    void fadeOverTime(const Entity e, const FadeOverTime& time, Tinted& tinted) {
         if (!time.start.hasElapsed(time.offset)) return;
-        
+
         const Timestamp actualStartTime = time.start.shift(time.offset);
-        sprite.tint = Fade(sprite.tint, 
+        tinted.tint = Fade(tinted.tint,
             static_cast<float>(1.0 - actualStartTime.normalizedElapsed(time.fadeTime)));
 
-        if (sprite.tint.a == 0) {
+        if (tinted.tint.a == 0) {
             Universe::queueRemoveComponent<FadeOverTime>(e);
         }
     }
@@ -341,7 +343,7 @@ namespace StandardComponentSystems {
 
     inline void registerAll() {
         Universe::onUpdate
-            .registerSystemNoView<FadeOverTime, Sprite>(fadeOverTime)
+            .registerSystemNoView<FadeOverTime, Sprite>(fadeOverTime<Sprite>)
             .registerSystemNoView<ConstantForce, Velocity>(applyConstantForce)
             .registerSystemNoView<Transient>(removeTransient)
             .registerSystemNoView<CollisionRect, Transform2d>(checkColliderOverlap);

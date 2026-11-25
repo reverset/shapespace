@@ -9,6 +9,7 @@
 #include "../engine/ecslayer.h"
 #include "../engine/timer.h"
 #include "engine/geometry.h"
+#include "engine/particles.h"
 
 namespace Combat {
     using Amount = std::uint32_t;

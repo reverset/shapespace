@@ -5,6 +5,7 @@
 #include "engine/universe.h"
 #include "engine/standardcomponents.h"
 #include "entities.h"
+#include "particlePresets.h"
 #include "combat/components.h"
 #include "combat/types.h"
 
@@ -12,13 +13,14 @@ struct Player {};
 
 namespace PlayerSystems {
     inline Entity make(const Vec2 position) {
-        const auto res = AssetStore::getBlankTexture(); // TODO
-        const auto hitboxSize = res->getDimensions();
+        const auto res = AssetStore::getShip9Texture();
+        constexpr Vec2 hitboxSize = Vec2::square(20.0f);
 
         return Universe::makeEntity(
-            Sprite(res),
+            Sprite(res).setScale(0.2f),
             RenderLayer(1),
             Transform2d(position),
+            Velocity(),
 
             Player{},
             Components::Health(100).setImpervious(true),
@@ -29,21 +31,31 @@ namespace PlayerSystems {
         );
     }
 
-    static void playerTick(const Entity e, Transform2d& trans) {
+    static void playerTick(const Entity e, Transform2d& trans, Velocity& vel) {
         const auto input = Universe::getInputManager();
-        trans.position += input->testVec2Bind(KeyboardAndMouse, "move") * (100.0f * Universe::getScaledDeltaTime());
+        vel.velocity = input->testVec2Bind(KeyboardAndMouse, "move") * 100.0f;
+
+        const auto mousePos = Universe::getMouseWorldPosition();
 
         if (IsMouseButtonPressed(0)) {
-            Universe::defer([pos = trans.position, e] {
+            Universe::defer([pos = trans.position, e, mousePos] {
 
-                const auto mousePos = Universe::getMouseWorldPosition();
-                const auto vel = pos.directionTo(mousePos, 400);
+                const auto bulletVel = pos.directionTo(mousePos, 400);
 
                 EntityDB::bullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e),
-                    pos, vel, SKYBLUE
+                    pos, bulletVel, SKYBLUE
                 );
             });
         }
+
+        trans.rotation = trans.position.directionTo(mousePos).toAngle() - PI/2.0f;
+
+        const auto camera = Universe::getCamera();
+        auto& camPos = camera->target;
+        camPos = Vec2(camPos).lerp(trans.position, Universe::getScaledDeltaTime() * 5);
+
+        const auto desiredZoom = GameUtil::lerp(camera->zoom, 1 - vel.velocity.magnitudeSquared() / 100000.0f, Universe::getScaledDeltaTime() * 2.0f);
+        camera->zoom = GameUtil::clamp(desiredZoom, 0.5f, 1.0f);
     }
 
     // only one player so no need to use to iterator mode
@@ -56,7 +68,7 @@ namespace PlayerSystems {
 
     inline void registerAll() {
         Universe::onUpdate
-            .registerSystemNoView<Player, Transform2d>(playerTick);
+            .registerSystemNoView<Player, Transform2d, Velocity>(playerTick);
     }
 }
 

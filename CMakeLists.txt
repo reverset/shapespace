@@ -74,6 +74,10 @@ add_executable(shapespace
         src/enemies/eel/eel.h
         src/popupText.cpp
         src/popupText.h
+        src/engine/particles.cpp
+        src/engine/particles.h
+        src/particlePresets.h
+        src/combat/resolve.cpp
 )
 
 target_include_directories(shapespace PRIVATE src)

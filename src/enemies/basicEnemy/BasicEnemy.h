@@ -1,6 +1,7 @@
 #ifndef SHAPESPACE_BASICENEMY_H
 #define SHAPESPACE_BASICENEMY_H
 
+#include "particlePresets.h"
 #include "../../assetstore.h"
 #include "../../engine/ecslayer.h"
 #include "../../engine/vec.h"
@@ -27,6 +28,11 @@ namespace Enemies {
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
             Components::Health(health),
+            Components::PostMortem{ .destroy = true, .onDeath = [](const Entity e) {
+                const auto& trans = ECSLayer::registry.get<const Transform2d>(e);
+
+                Particles::play(ParticleDB::pop(32), trans.position, { .tint = RED });
+            } },
             BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) }
         );
     }

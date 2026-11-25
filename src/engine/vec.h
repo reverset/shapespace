@@ -37,7 +37,7 @@ struct Vec2ui {
 
     [[nodiscard]] constexpr std::uint32_t distanceSquared(const Vec2ui& other) const {
         const std::int32_t xi = static_cast<std::int32_t>(other.x) - static_cast<std::int32_t>(x);
-        const std::int32_t yi = static_cast<std::int32_t>(other.x) - static_cast<std::int32_t>(x);
+        const std::int32_t yi = static_cast<std::int32_t>(other.y) - static_cast<std::int32_t>(y);
 
         return xi*xi + yi*yi;
     }
@@ -110,7 +110,7 @@ struct Vec2 {
 
     [[nodiscard]] constexpr float distanceSquared(const Vec2& other) const {
         const float dx = other.x - x;
-        const float dy = other.x - x;
+        const float dy = other.y - y;
 
         return dx*dx + dy*dy;
     }

@@ -34,6 +34,16 @@ namespace AssetStore {
             "jetbrains-mono-regular",
             new TextFont("fonts/jetbrainsmono/fonts/ttf/JetBrainsMono-Regular.ttf")
         );
+
+        man->registerResource(
+            "ship9",
+            new TextureResource("kenny/space-shooter-extension/PNG/Sprites/Ships/spaceShips_009.png")
+        );
+
+        man->registerResource(
+            "galaxy-background",
+            new TextureResource("kenny/skyboxes-space/skybox-space-band.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -50,6 +60,14 @@ namespace AssetStore {
 
     inline TextFont* getJetbrainsMonoRegular() {
         return *Universe::getResourceManager()->getResource<TextFont>("jetbrains-mono-regular");
+    }
+
+    inline TextureResource* getShip9Texture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("ship9");
+    }
+
+    inline TextureResource* getGalaxyBackgroundTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("galaxy-background");
     }
 };
 
