@@ -1,5 +1,8 @@
 #include "playerHud.h"
 
+#include <oneapi/tbb/detail/_utils.h>
+
+#include "components.h"
 #include "combat/events.h"
 #include "combat/shake.h"
 #include "engine/screenspace.h"
@@ -53,10 +56,12 @@ namespace HUDSystems {
         if (view.front() == entt::null) return;
         auto [health] = view.get<Player, const Components::Health>(view.front());
 
-        const Vec2 pos = Universe::getVirtualScreenPosition(ScreenSpace::percentFromBL(Vec2(0.1f, 0.1f)));
+        const Vec2 pos = VirtualScreenSpace::percentFromBL(Vec2(0.1f, 0.1f));
 
         heartShake.trauma = std::max(heartShake.trauma, health.getDeadPercentage());
         heartShake.update(Universe::getScaledDeltaTime());
+
+        AssetStore::getPostProcessShader()->setField("hurt", GameUtil::clamp(heartShake.trauma, 0.0f, 1.0f));
 
         AssetStore::getHeartOverlayTexture()->renderEx(
             pos + heartShake.offset(6.0f),
@@ -68,12 +73,28 @@ namespace HUDSystems {
             true);
     }
 
+    static void drawBossBar(const entt::view<With<const HUD::BossBar, const Components::Health>>& view) {
+        const Vec2 startPos = VirtualScreenSpace::percentFromTL(Vec2(0.1, 0.05));
+
+        for (auto [_, boss, health] : view.each()) {
+            const auto length = VirtualScreenSpace::percentFromTR(Vec2(0.2, 0)).x;
+
+            DrawRectangleGradientH(
+                startPos.xInt(), startPos.yInt(),
+                static_cast<int>(length * health.getHealthPercentage()),
+                20, BLACK, RED);
+
+            boss.font.render(boss.name.c_str(), Vec2((startPos.x + length) / 2.0f, VirtualScreenSpace::percentFromTL(Vec2(0, 0.05)).y), WHITE);
+        }
+    }
+
     void registerAll() {
         Universe::prepaint
             .registerSystem<Player, Components::Health>(updateHealthOverlay);
 
         Universe::onRenderUi
-            .registerSystem<Player, Components::Health>(drawHealth);
+            .registerSystem<Player, Components::Health>(drawHealth)
+            .registerSystem<HUD::BossBar, Components::Health>(drawBossBar);
 
         Combat::DamageEvent::listen([](const auto event) {
             const auto req = event.result.request;

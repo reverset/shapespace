@@ -5,6 +5,7 @@
 #include "enemies/enemyUtils.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
+#include "hud/components.h"
 
 namespace Enemies {
     namespace {
@@ -95,6 +96,7 @@ namespace Enemies {
             Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture()),
             Transform2d(position),
             Components::Health(1000),
+            HUD::BossBar{ .name = "The Worm", .font = FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true) },
             hurt
         );
     }

@@ -8,6 +8,7 @@
 #include "particlePresets.h"
 #include "combat/components.h"
 #include "combat/types.h"
+#include "scenes/defeat.h"
 
 // TODO clean up into a separate compilation unit!
 
@@ -34,6 +35,10 @@ namespace PlayerSystems {
             Components::PostMortem({ .destroy = true, .onDeath = [](const auto p) {
                 const auto& trans = ECSLayer::registry.get<Transform2d>(p);
                 Particles::play(ParticleDB::explosion(), trans.position);
+
+                Universe::defer([] {
+                    Scenes::defeat();
+                });
             } })
         );
     }

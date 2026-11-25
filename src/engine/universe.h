@@ -112,6 +112,9 @@ namespace Universe {
 
     Camera2D* getCamera();
 
+    // Applied to the world only, the UI is drawn on top afterwards. nullptr disables it.
+    void setPostProcessShader(FragmentShader* shader);
+
     [[nodiscard]] int getRenderResolutionWidth();
     [[nodiscard]] int getRenderResolutionHeight();
     [[nodiscard]] float getResolutionScalingFactor();
@@ -145,6 +148,10 @@ namespace Universe {
     double getGameTime();
     double getTimeScale();
 
+    inline double getTime() {
+        return GetTime();
+    }
+
     float getScaledDeltaTime();
 
     [[nodiscard]] inline int getWindowWidth() {
@@ -175,6 +182,10 @@ struct Timestamp {
 
     [[nodiscard]] bool hasElapsed(const Duration dur) const {
         return Universe::getGameTime() > moment + dur.toSeconds();
+    }
+
+    [[nodiscard]] bool hasElapsedRealTime(const Duration dur) const {
+        return Universe::getTime() > moment + dur.toSeconds();
     }
 
     [[nodiscard]] double normalizedElapsed(const Duration max) const {

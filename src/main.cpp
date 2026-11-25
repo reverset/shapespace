@@ -12,6 +12,7 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "hud/playerHud.h"
+#include "scenes/scenes.h"
 
 constexpr bool SHOW_HIT_OUTLINES = false;
 
@@ -63,6 +64,7 @@ int main() {
     Universe::init(640, 360, "Shape Space", [&] {
         setupBinds();
         AssetStore::init();
+        Universe::setPostProcessShader(AssetStore::getPostProcessShader());
 
         RenderingSystems::registerAll();
         StandardComponentSystems::registerAll();
@@ -71,6 +73,7 @@ int main() {
         UtiltiyEntities::registerAll();
         Particles::registerAll();
         HUDSystems::registerAll();
+        SceneSystems::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);
@@ -90,7 +93,7 @@ int main() {
 
 
         Enemies::worm(Vec2(0, -200), 1);
-        // Combat::standardSpawner(30);
+        Combat::standardSpawner(30);
 
     }, [] {});
 

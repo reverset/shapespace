@@ -72,6 +72,11 @@ namespace AssetStore {
         );
 
         man->registerResource(
+            "post-process-shader",
+            new FragmentShader("shaders/post_process.frag")
+        );
+
+        man->registerResource(
             "worm-body",
             new TextureResource("worm/wormb1.png")
         );
@@ -121,6 +126,10 @@ namespace AssetStore {
 
     inline FragmentShader* getSquareEnemyShader() {
         return *Universe::getResourceManager()->getResource<FragmentShader>("square-enemy-shader");
+    }
+
+    inline FragmentShader* getPostProcessShader() {
+        return *Universe::getResourceManager()->getResource<FragmentShader>("post-process-shader");
     }
 
     inline TextureResource* getWormBodyTexture() {

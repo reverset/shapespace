@@ -10,12 +10,14 @@ struct Tween {
     using Tweener = std::function<T(double)>;
 
     Tweener tweener;
+    bool usesGameTime = true;
 
     Timestamp startTime = Timestamp::longAgo();
     Duration desiredLength;
 
-    explicit Tween(const Duration length, const Tweener& tweener)
-        : tweener(tweener), desiredLength(length) {}
+
+    explicit Tween(const Duration length, const Tweener& tweener, const bool usesGameTime = true)
+        : tweener(tweener), usesGameTime(usesGameTime), desiredLength(length) {}
 
     void start() {
         startTime = Timestamp::now();
@@ -26,7 +28,7 @@ struct Tween {
     }
 
     [[nodiscard]] bool isFinished() const {
-        return hasStarted() && startTime.hasElapsed(desiredLength);
+        return hasStarted() && hasElapsed(desiredLength);
     }
 
     [[nodiscard]] std::optional<T> calculate() const {
@@ -40,12 +42,24 @@ struct Tween {
     void stop() {
         startTime = Timestamp::longAgo();
     }
+
+private:
+    [[nodiscard]] bool hasElapsed(const Duration dur) const {
+        if (usesGameTime) return startTime.hasElapsed(dur);
+        return startTime.hasElapsedRealTime(dur);
+    }
 };
 
 namespace Tweeners {
     [[nodiscard]] constexpr std::function<double(double)> lerp(const double start, const double end) {
         return [=](const double dt) {
             return GameUtil::lerp(start, end, dt);
+        };
+    }
+
+    [[nodiscard]] constexpr std::function<std::string(double)> typewriter(const std::string text) {
+        return [=](const double dt) {
+            return text.substr(0, static_cast<unsigned long>(dt * text.size()));
         };
     }
 }

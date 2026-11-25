@@ -13,7 +13,10 @@
 namespace Universe {
     static std::deque<std::function<void()>> deferredActions;
 
+    static RenderTexture2D worldTexture; // the world before post processing
     static RenderTexture2D screenTexture;
+
+    static FragmentShader* postProcessShader = nullptr;
 
     // ECSLayer::ECSManager ecsManager;
 
@@ -89,10 +92,31 @@ namespace Universe {
         }
     }
 
+    void setPostProcessShader(FragmentShader* shader) {
+        postProcessShader = shader;
+    }
+
+    static void drawPostProcessedWorld() {
+        const bool hasShader = postProcessShader != nullptr && postProcessShader->isLoaded();
+
+        const auto width = static_cast<float>(worldTexture.texture.width);
+        const auto height = static_cast<float>(worldTexture.texture.height);
+
+        ClearBackground(BLACK);
+
+        BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
+        if (hasShader) postProcessShader->begin();
+
+        DrawTextureRec(worldTexture.texture, {0, 0, width, -height}, {0, 0}, WHITE);
+
+        if (hasShader) postProcessShader->end();
+        EndBlendMode();
+    }
+
     static void renderAll() {
         prepaint.tick();
 
-        BeginTextureMode(screenTexture);
+        BeginTextureMode(worldTexture);
 
         ClearBackground(DARKGRAY);
         BeginMode2D(camera);
@@ -103,10 +127,16 @@ namespace Universe {
 
         EndMode2D();
 
+        EndTextureMode();
+
+        BeginTextureMode(screenTexture);
+
+        drawPostProcessedWorld();
+
         onRenderUi.tick();
 
-        DrawRectangle(0, 0, 150, 50, Fade(BLACK, 0.8));
-        DrawFPS(15, 15);
+        // DrawRectangle(0, 0, 150, 50, Fade(BLACK, 0.8));
+        DrawFPS(15, 40);
         // DrawText(GameUtil::fmt("entities: %d", getEntityStorage().size()).c_str(), 15, 35, 20, WHITE);
 
         EndTextureMode();
@@ -159,6 +189,7 @@ namespace Universe {
 
         stop();
 
+        UnloadRenderTexture(worldTexture);
         UnloadRenderTexture(screenTexture);
         CloseWindow();
     }
@@ -197,6 +228,9 @@ namespace Universe {
 
         InitWindow(width, height, title);
 
+        worldTexture = LoadRenderTexture(renderWidth, renderHeight);
+        SetTextureFilter(worldTexture.texture, TEXTURE_FILTER_BILINEAR);
+        SetTextureWrap(worldTexture.texture, TEXTURE_WRAP_CLAMP);
         screenTexture = LoadRenderTexture(renderWidth, renderHeight);
         updateRenderResolutionScalingFactor();
 
