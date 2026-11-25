@@ -96,6 +96,10 @@ public:
         return renderTexture.has_value();
     }
 
+    [[nodiscard]] std::optional<RenderTexture2D> getRenderTexture() const {
+        return renderTexture;
+    }
+
     void updateTextureFromRenderTexture() {
         if (!renderTexture.has_value()) return;
 

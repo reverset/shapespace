@@ -105,7 +105,7 @@ namespace Universe {
 
         onRenderUi.tick();
 
-        DrawRectangle(0, 0, 150, 100, Fade(BLACK, 0.8));
+        DrawRectangle(0, 0, 150, 50, Fade(BLACK, 0.8));
         DrawFPS(15, 15);
         // DrawText(GameUtil::fmt("entities: %d", getEntityStorage().size()).c_str(), 15, 35, 20, WHITE);
 

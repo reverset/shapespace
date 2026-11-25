@@ -2,7 +2,9 @@
 #include "resolve.h"
 
 #include "entities.h"
+#include "events.h"
 #include "popupText.h"
+#include "spawners.h"
 #include "engine/universe.h"
 
 namespace Combat {
@@ -28,7 +30,9 @@ namespace Combat {
                 return DamageResult { .request = desired, .valid = true };
             }
 
+            // hit!
             targetHealth->applyDamage(req.info.damage);
+
             bool fatal = false;
             if (targetHealth->isDead()) {
                 if (const auto* post = ECSLayer::registry.try_get<Components::PostMortem>(req.target)) {
@@ -61,7 +65,11 @@ namespace Combat {
                 });
             }
 
-            return DamageResult{ .request = req, .valid = true, .fatal = fatal };
+            const auto res = DamageResult{ .request = req, .valid = true, .fatal = fatal };
+            DamageEvent evt{ .result = res };
+            evt.send();
+
+            return res;
         }
 
         return { .request = req, .valid = false };
@@ -124,5 +132,8 @@ namespace CombatSystems {
     void registerAll() {
         Universe::onLateUpdate
             .registerSystem<Components::DamageSource, const Transform2d>(checkHitAndHurtOverlap);
+
+        Universe::onUpdate
+            .registerSystem<Combat::StandardSpawner>(processStandardSpawner);
     }
 }

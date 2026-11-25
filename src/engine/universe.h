@@ -7,6 +7,7 @@
 
 #include "assert.h"
 #include "ecslayer.h"
+#include "event.h"
 #include "resource.h"
 #include "vec.h"
 #include "inputsys.h"
@@ -36,6 +37,11 @@ namespace Universe {
     ResourceManager* getResourceManager();
     Input* getInputManager();
 
+    struct DestroyEntityEvent : Event<DestroyEntityEvent> {
+        EVENT_STORAGE(DestroyEntityEvent);
+        Entity entity;
+    };
+
     void defer(const std::function<void()>& f);
 
     void resetWorld(std::function<void()> setup = {});
@@ -62,6 +68,8 @@ namespace Universe {
 
     inline void destroyEntity(const Entity entity) {
         ECSLayer::registry.destroy(entity);
+        DestroyEntityEvent evt{ .entity = entity };
+        evt.send();
     }
 
     inline void queueDestroy(const Entity entity) {

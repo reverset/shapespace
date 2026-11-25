@@ -78,6 +78,12 @@ add_executable(shapespace
         src/engine/particles.h
         src/particlePresets.h
         src/combat/resolve.cpp
+        src/hud/playerHud.cpp
+        src/hud/playerHud.h
+        src/engine/screenspace.h
+        src/combat/events.h
+        src/combat/shake.h
+        src/combat/spawners.h
 )
 
 target_include_directories(shapespace PRIVATE src)

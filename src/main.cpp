@@ -8,10 +8,12 @@
 #include "popupText.h"
 #include "combat/components.h"
 #include "combat/resolve.h"
+#include "combat/spawners.h"
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
+#include "hud/playerHud.h"
 
-constexpr bool SHOW_HIT_OUTLINES = true;
+constexpr bool SHOW_HIT_OUTLINES = false;
 
 static void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -60,7 +62,6 @@ int main() {
 
     Universe::init(640, 360, "Shape Space", [&] {
         setupBinds();
-
         AssetStore::init();
 
         RenderingSystems::registerAll();
@@ -69,6 +70,7 @@ int main() {
         CombatSystems::registerAll();
         UtiltiyEntities::registerAll();
         Particles::registerAll();
+        HUDSystems::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);
@@ -81,10 +83,12 @@ int main() {
 
         PlayerSystems::make(Vec2::zero());
 
-        Enemies::basicEnemy(Vec2(200, 0), 100);
-        Enemies::eel(Vec2(100, 100), 100);
+        // Enemies::basicEnemy(Vec2(200, 0), 100);
+        // Enemies::eel(Vec2(100, 100), 100);
 
         StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
+
+        Combat::standardSpawner(30);
 
     }, [] {});
 

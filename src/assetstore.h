@@ -44,6 +44,27 @@ namespace AssetStore {
             "galaxy-background",
             new TextureResource("kenny/skyboxes-space/skybox-space-band.png")
         );
+
+        man->registerResource(
+            "heart",
+            new TextureResource("heart.png")
+        );
+
+        man->registerResource(
+            "health-overlay",
+            TextureResource::generate([] {
+                const auto rtex = LoadRenderTexture(16, 16);
+                const auto heart = *Universe::getResourceManager()->getResource<TextureResource>("heart");
+
+                BeginTextureMode(rtex);
+
+                DrawTexture(*heart->getTexture(), 0, 0, WHITE);
+
+                EndTextureMode();
+
+                return rtex;
+            })
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -68,6 +89,14 @@ namespace AssetStore {
 
     inline TextureResource* getGalaxyBackgroundTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("galaxy-background");
+    }
+
+    inline TextureResource* getHeartTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("heart");
+    }
+
+    inline TextureResource* getHeartOverlayTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("health-overlay");
     }
 };
 

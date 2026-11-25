@@ -9,6 +9,8 @@
 #include "combat/components.h"
 #include "combat/types.h"
 
+// TODO clean up into a separate compilation unit!
+
 struct Player {};
 
 namespace PlayerSystems {
@@ -27,7 +29,12 @@ namespace PlayerSystems {
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Player,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(hitboxSize, hitboxSize * -0.5f) } }
-            }
+            },
+
+            Components::PostMortem({ .destroy = true, .onDeath = [](const auto p) {
+                const auto& trans = ECSLayer::registry.get<Transform2d>(p);
+                Particles::play(ParticleDB::explosion(), trans.position);
+            } })
         );
     }
 

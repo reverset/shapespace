@@ -31,8 +31,12 @@ namespace Components {
             return maxHealth;
         }
 
-        [[nodiscard]] double getHealthPercentage() const {
-            return static_cast<double>(health) / static_cast<double>(maxHealth);
+        [[nodiscard]] float getHealthPercentage() const {
+            return static_cast<float>(health) / static_cast<float>(maxHealth);
+        }
+
+        [[nodiscard]] float getDeadPercentage() const {
+            return 1.0f - getHealthPercentage();
         }
 
         [[nodiscard]] bool isAlive() const {
