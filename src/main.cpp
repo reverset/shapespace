@@ -11,7 +11,7 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 
-constexpr bool SHOW_HIT_OUTLINES = false;
+constexpr bool SHOW_HIT_OUTLINES = true;
 
 static void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {

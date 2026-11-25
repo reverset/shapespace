@@ -110,7 +110,6 @@ namespace CombatSystems {
                 if (!applyFirstOverlappingHit(sourceEntity, source, trans.position, victimEntity, regions, otherTrans.position)) continue;
 
                 source.recordHit(victimEntity, gameTime);
-                Logging::log("HIT!!");
 
                 if (destroyOnHit) {
                     Universe::queueDestroy(sourceEntity);

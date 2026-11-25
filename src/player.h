@@ -23,7 +23,7 @@ namespace PlayerSystems {
             Velocity(),
 
             Player{},
-            Components::Health(100).setImpervious(true),
+            Components::Health(100),
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Player,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(hitboxSize, hitboxSize * -0.5f) } }

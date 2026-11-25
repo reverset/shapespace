@@ -9,7 +9,7 @@ namespace Enemies {
     inline void registerAll() {
         Universe::onUpdate
             .registerSystem<BasicEnemy, const Transform2d, Velocity, Components::Health>(processBasicEnemy)
-            .registerSystem<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine, Components::HurtRegions>(processEel);
+            .registerSystem<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine, Components::HurtRegions, Components::DamageSource>(processEel);
     }
 }
 

@@ -4,12 +4,14 @@
 #include "enemies/enemyUtils.h"
 
 namespace Enemies {
-    constexpr float SPEED = 50.0f; // perhaps an enemy properties component
-    constexpr float BULLET_SPEED = 200.0f;
-    constexpr float ACCEL = 300.0f;
+    namespace {
+        constexpr float SPEED = 50.0f; // perhaps an enemy properties component
+        constexpr float BULLET_SPEED = 200.0f;
+        constexpr float ACCEL = 300.0f;
 
-    constexpr float STOPPING_DIST = 100.0f;
-    constexpr float STOPPING_DIST_SQ = STOPPING_DIST * STOPPING_DIST;
+        constexpr float STOPPING_DIST = 100.0f;
+        constexpr float STOPPING_DIST_SQ = STOPPING_DIST * STOPPING_DIST;
+    }
 
     void processBasicEnemy(const entt::view<BasicEnemyComponents>& view) {
         auto [player, pview] = getPlayer<const Transform2d>();

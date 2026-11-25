@@ -3,13 +3,21 @@
 #include "enemies/enemyUtils.h"
 
 namespace Enemies {
-    constexpr float SPEED = 200.0f;
-    constexpr float ACCEL = 2.0f;
-    constexpr float TURN_SPEED = 4.0f;
 
-    constexpr Duration NEXT_TARGET = Duration::ofSeconds(1.0f);
+    namespace {
+        constexpr float SPEED = 200.0f;
+        constexpr float ACCEL = 2.0f;
+        constexpr float TURN_SPEED = 4.0f;
+        constexpr float LUNGE_SPEED = 500.0f;
 
-    namespace { // TODO: this may be unnecessary since the eel always faces the player
+        constexpr float DISTANCE_FROM_PLAYER = 120.0f;
+
+        constexpr Combat::Amount BASE_MELEE_DAMAGE = 20;
+
+        constexpr Duration NEXT_TARGET = Duration::ofSeconds(1.0f);
+        constexpr Duration STATE_SWITCH = Duration::ofSeconds(5.0f);
+        constexpr Duration LUNGE_DURATION = Duration::ofSeconds(1.0f);
+
         struct BodySample {
             float t; // position along the bezier curve
             float halfWidth; // distance from center of rectangle to the side.
@@ -31,7 +39,12 @@ namespace Enemies {
             };
         }
 
-        void updateHurtboxes(Components::HurtRegions& hurt, const BezierSpine& spine, const Transform2d& trans, const Sprite& sprite) {
+        void updateHurtboxes(
+            Components::HurtRegions& hurt,
+            const BezierSpine& spine,
+            const Transform2d& trans,
+            const Sprite& sprite
+        ) {
             const float scale = trans.scale * sprite.scale;
 
             for (std::size_t i = 0; i < std::size(bodySamples); ++i) {
@@ -42,6 +55,26 @@ namespace Enemies {
                 hurt.regions[i].box = Geometry::LocalBox(halfSize * 2.0f, center - halfSize);
             }
         }
+
+        Geometry::LocalBox getHeadBox(const Components::HurtRegions& regions) {
+            return regions.regions.at(regions.regions.size() - 1).box;
+        }
+
+        void updateHitBox(Components::DamageSource& dmgSource, const Components::HurtRegions& hurt) {
+           dmgSource.volumes.at(0) = getHeadBox(hurt);
+        }
+
+        void updateSprite(Eel& eel, Transform2d& trans, const Velocity& vel, Sprite& sprite, BezierSpine& spine, const float angleToPlayer, const bool facePlayer) {
+            const float mag = (vel.velocity.magnitude() - 50.0f) / 100.0f;
+            const float phaseSpeed = GameUtil::clamp(12.0f * mag, 6.0f, 12.0f);
+            eel.phase += phaseSpeed * Universe::getScaledDeltaTime();
+
+            spine = eelSpine(eel.phase);
+
+            if (facePlayer) trans.rotation = GameUtil::moveTowardsAngle(trans.rotation, angleToPlayer, Universe::getScaledDeltaTime() * TURN_SPEED);
+            sprite.flipped_v = trans.rotation > PI/2.0f || trans.rotation < -PI/2.0f;
+        }
+
     }
 
     Entity eel(const Vec2 position, const uint32_t health) {
@@ -49,9 +82,9 @@ namespace Enemies {
         Sprite sprite(AssetStore::getEelTexture());
         sprite.setScale(2.0f);
 
-        Eel eelState{ .target = position, .lastTargetPickDuringDrift = Timestamp::longAgo() };
+        Eel eel{ .target = position, .lastTargetPick = Timestamp::longAgo(), .untilNextLunge = STATE_SWITCH };
 
-        const auto spine = eelSpine(eelState.phase);
+        const auto spine = eelSpine(eel.phase);
 
         Components::HurtRegions hurt{ .layer = Combat::DamageLayer::Enemy };
 
@@ -64,8 +97,19 @@ namespace Enemies {
             sprite,
             RenderLayer(0),
             std::move(hurt),
-            Components::Health(health), spine, eelState,
-            Components::PostMortem{ .destroy = true }
+            Components::Health(health), spine,
+            eel,
+            Components::PostMortem{ .destroy = true },
+
+            Components::DamageSource{
+                .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null),
+                .volumes = { getHeadBox(hurt) },
+                .policy = Combat::HitPolicy{
+                    .mode = Combat::HitMode::RepeatAfterInterval,
+                    .interval = Duration::ofSeconds(0.5),
+                },
+                .hitParticles = ParticleDB::pop(),
+            }
         );
     }
 
@@ -78,7 +122,7 @@ namespace Enemies {
 
         const auto playerPos = pview.get<const Transform2d>(player).position;
 
-        for (auto [entity, eel, trans, vel, sprite, health, spine, hurt] : view.each()) {
+        for (auto [entity, eel, trans, vel, sprite, health, spine, hurt, dmgSource] : view.each()) {
             if (health.isDead()) continue;
 
             const auto direction = trans.position.directionTo(playerPos);
@@ -86,22 +130,39 @@ namespace Enemies {
 
             const auto directionToTarget = trans.position.directionTo(eel.target, SPEED);
 
-            if (eel.lastTargetPickDuringDrift.hasElapsed(NEXT_TARGET)) {
-                eel.lastTargetPickDuringDrift = Timestamp::now();
+            if (eel.state == EelState::Stalking && eel.lastStateSwitch.hasElapsed(eel.untilNextLunge)) {
+                eel.lastStateSwitch = Timestamp::now();
 
-                eel.target = playerPos + Vec2::randomDirection(100.0f);
+                eel.state = EelState::Lunging;
+                eel.target = direction * LUNGE_SPEED;
+                eel.untilNextLunge = Duration::ofSeconds(RandomGen::randomFloat(5.0f, 8.0f));
             }
-            vel.velocity = vel.velocity.lerp(directionToTarget, Universe::getScaledDeltaTime() * ACCEL);
 
-            const float mag = (vel.velocity.magnitude() - 50.0f) / 100.0f;
-            const float phaseSpeed = GameUtil::clamp(12.0f * mag, 6.0f, 12.0f);
-            eel.phase += phaseSpeed * Universe::getScaledDeltaTime();
+            switch (eel.state) {
+                case EelState::Stalking:
+                    if (eel.lastTargetPick.hasElapsed(NEXT_TARGET)) {
+                        eel.lastTargetPick = Timestamp::now();
 
-            spine = eelSpine(eel.phase);
+                        eel.target = playerPos + Vec2::randomDirection(DISTANCE_FROM_PLAYER);
+                    }
+                    vel.velocity = vel.velocity.lerp(directionToTarget, Universe::getScaledDeltaTime() * ACCEL);
+                    break;
+                case EelState::Lunging:
+                    vel.velocity = eel.target;
+                    if (eel.lastStateSwitch.hasElapsed(LUNGE_DURATION)) {
+                        eel.state = EelState::Stalking;
+                        eel.lastTargetPick = Timestamp::now();
+                        vel.velocity = Vec2::zero();
+                    }
 
-            trans.rotation = GameUtil::moveTowardsAngle(trans.rotation, angle, Universe::getScaledDeltaTime() * TURN_SPEED);
-            sprite.flipped_v = trans.rotation > PI/2.0f || trans.rotation < -PI/2.0f;
+                    break;
+            }
+
+            const bool facePlayer = eel.state == EelState::Stalking;
+
+            updateSprite(eel, trans, vel, sprite, spine, angle, facePlayer);
             updateHurtboxes(hurt, spine, trans, sprite);
+            updateHitBox(dmgSource, hurt);
         }
     }
 }
