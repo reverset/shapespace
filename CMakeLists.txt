@@ -84,6 +84,8 @@ add_executable(shapespace
         src/combat/events.h
         src/combat/shake.h
         src/combat/spawners.h
+        src/enemies/worm/worm.cpp
+        src/enemies/worm/worm.h
 )
 
 target_include_directories(shapespace PRIVATE src)

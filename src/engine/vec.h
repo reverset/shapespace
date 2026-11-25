@@ -140,6 +140,10 @@ struct Vec2 {
         return {x - b.x, y - b.y};
     }
 
+    constexpr Vec2 operator-() const {
+        return {-x, -y};
+    }
+
     constexpr Vec2 operator*(const float b) const {
         return {x * b, y * b};
     }

@@ -70,6 +70,21 @@ namespace AssetStore {
             "square-enemy-shader",
             new FragmentShader("shaders/square_enemy.frag")
         );
+
+        man->registerResource(
+            "worm-body",
+            new TextureResource("worm/wormb1.png")
+        );
+
+        man->registerResource(
+            "worm-face",
+            new TextureResource("worm/wormf1.png")
+        );
+
+        man->registerResource(
+            "worm-pupil",
+            new TextureResource("worm/wormP1.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -106,6 +121,18 @@ namespace AssetStore {
 
     inline FragmentShader* getSquareEnemyShader() {
         return *Universe::getResourceManager()->getResource<FragmentShader>("square-enemy-shader");
+    }
+
+    inline TextureResource* getWormBodyTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("worm-body");
+    }
+
+    inline TextureResource* getWormFaceTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("worm-face");
+    }
+
+    inline TextureResource* getWormPupilTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("worm-pupil");
     }
 };
 

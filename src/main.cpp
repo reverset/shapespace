@@ -88,7 +88,9 @@ int main() {
 
         StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
 
-        Combat::standardSpawner(30);
+
+        Enemies::worm(Vec2(0, -200), 1);
+        // Combat::standardSpawner(30);
 
     }, [] {});
 
