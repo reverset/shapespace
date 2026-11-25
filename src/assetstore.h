@@ -65,6 +65,11 @@ namespace AssetStore {
                 return rtex;
             })
         );
+
+        man->registerResource(
+            "square-enemy-shader",
+            new FragmentShader("shaders/square_enemy.frag")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -97,6 +102,10 @@ namespace AssetStore {
 
     inline TextureResource* getHeartOverlayTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("health-overlay");
+    }
+
+    inline FragmentShader* getSquareEnemyShader() {
+        return *Universe::getResourceManager()->getResource<FragmentShader>("square-enemy-shader");
     }
 };
 

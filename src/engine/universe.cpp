@@ -122,6 +122,7 @@ namespace Universe {
         const auto renderWidth = static_cast<float>(screenTexture.texture.width);
         const auto renderHeight = static_cast<float>(screenTexture.texture.height);
 
+        BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
         DrawTexturePro(
             screenTexture.texture,
             {0, 0, renderWidth, -renderHeight},
@@ -135,6 +136,7 @@ namespace Universe {
             0.0f,
             WHITE
         );
+        EndBlendMode();
 
         EndDrawing();
     }

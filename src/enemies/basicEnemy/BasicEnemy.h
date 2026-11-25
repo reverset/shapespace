@@ -16,12 +16,15 @@ namespace Enemies {
     };
 
     inline Entity basicEnemy(const Vec2 position, const uint32_t health) {
-        const auto tex = AssetStore::getBlankTexture(); // TODO
+        const auto tex = AssetStore::getBlankTexture();
 
         return Universe::makeEntity(
             Transform2d(position),
             Velocity(),
-            Sprite(tex).setTint(RED),
+            Sprite(tex, RED)
+                .setScale(1.25f)
+                .setShader(AssetStore::getSquareEnemyShader()),
+            AutoShaderGameTimeUpdate(),
             RenderLayer(0),
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Enemy,

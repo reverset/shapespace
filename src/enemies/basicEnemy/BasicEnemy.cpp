@@ -40,7 +40,7 @@ namespace Enemies {
                 Universe::defer([entity, bulletPos = trans.position, bulletVel = direction.resize(BULLET_SPEED)] {
                     EntityDB::bullet(
                         Combat::DamageEffect(5, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entity),
-                        bulletPos, bulletVel
+                        bulletPos, bulletVel, PINK
                     );
                 });
             }
