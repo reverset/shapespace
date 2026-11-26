@@ -6,8 +6,8 @@
 namespace ParticleDB {
     namespace P = Particles;
 
-    inline const P::EffectRef& pop(const std::size_t count = 16) {
-        static const auto effect = P::make({
+    inline P::EffectRef pop(const std::size_t count = 16) {
+        const auto effect = P::make({
             .count = count,
             .velocity = P::Fn::radial(40.0f, 140.0f),
             .lifetime = P::Fn::range(0.25f, 0.5f),
@@ -32,8 +32,8 @@ namespace ParticleDB {
     }
 
     // narrow spray along the facing direction
-    inline const P::EffectRef& sparks(const std::size_t count = 10) {
-        static const auto effect = P::make({
+    inline P::EffectRef sparks(const std::size_t count = 10) {
+        const auto effect = P::make({
             .count = count,
             .velocity = P::Fn::cone(PI / 3.0f, 120.0f, 300.0f),
             .lifetime = P::Fn::range(0.1f, 0.25f),
@@ -45,8 +45,8 @@ namespace ParticleDB {
         return effect;
     }
 
-    inline const P::EffectRef& bigSparks(const std::size_t count = 10) {
-        static const auto effect = P::make({
+    inline P::EffectRef bigSparks(const std::size_t count = 10) {
+        const auto effect = P::make({
             .count = count,
             .velocity = P::Fn::cone(PI / 3.0f, 300.0f, 600.0f),
             .lifetime = P::Fn::range(0.1f, 0.25f),
@@ -125,8 +125,8 @@ namespace ParticleDB {
         return effect;
     }
 
-    inline const P::EffectRef& ghost(TextureResource* res, const Color tint, const float size) {
-        static const auto effect = P::make({
+    inline P::EffectRef ghost(TextureResource* res, const Color tint, const float size) {
+        const auto effect = P::make({
             .count = 4,
             .duration = Duration::ofSeconds(0.05),
             .emission = P::explosiveness(0.0f),
@@ -134,7 +134,7 @@ namespace ParticleDB {
             .velocity = P::Fn::cone(PI / 10.0f, 60.0f, 120.0f),
             .lifetime = P::Fn::range(0.1f, 0.11),
             .size = size,
-            .color = P::Fn::gradient({Fade(tint, 0.7), Fade(tint, 0.5), Fade(tint, 0.1)}),
+            .color = P::Fn::gradient({Fade(tint, 0.9), Fade(tint, 0.8), Fade(tint, 0.7)}),
             .texture = res,
             .blend = BLEND_ADDITIVE,
             .layer = P::Layer::BelowSprites,
@@ -142,8 +142,8 @@ namespace ParticleDB {
         return effect;
     }
 
-    inline const P::EffectRef& stillGhost(TextureResource* res, const Color tint, const float size) {
-        static const auto effect = P::make({
+    inline P::EffectRef stillGhost(TextureResource* res, const Color tint, const float size) {
+        const auto effect = P::make({
             .count = 1,
             .duration = Duration::ofSeconds(0),
             .emission = P::explosiveness(1.0f),

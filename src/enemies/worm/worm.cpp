@@ -2,6 +2,7 @@
 
 #include "assetstore.h"
 #include "combat/components.h"
+#include "enemies/enemies.h"
 #include "enemies/enemyUtils.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
@@ -111,9 +112,11 @@ namespace Enemies {
 
         for (auto [entity, worm, trans, health, hurt, dmgSource] : view.each()) {
             if (p_pos.has_value()) {
-                const auto distance = (300 - trans.position.distance(*p_pos)) / 300.0f;
-                const auto desiredStrength = GameUtil::clamp(distance, 0.02f, 1.0f);
-                AssetStore::getPostProcessShader()->setField("aberrationStrength", desiredStrength);
+                if (worm.state != WormState::Dying) {
+                    const auto distance = (300 - trans.position.distance(*p_pos)) / 300.0f;
+                    const auto desiredStrength = GameUtil::clamp(distance, 0.02f, 1.0f);
+                    AssetStore::getPostProcessShader()->setField("aberrationStrength", desiredStrength);
+                }
 
                 if (worm.state == WormState::Far) worm.target = *p_pos;
             }
@@ -191,6 +194,7 @@ namespace Enemies {
                         const auto& segmentToBoom = RandomGen::pick(worm.segments);
 
                         Particles::play(ParticleDB::explosion(), segmentToBoom.position);
+                        AssetStore::getBoomSound()->play(RandomGen::randomFloat(0.8, 1.2));
                     }
 
                     if (worm.explodeTimer.hasElapsed()) {
@@ -199,6 +203,7 @@ namespace Enemies {
                         }
 
                         Universe::queueDestroy(entity);
+                        AssetStore::getBoom2Sound()->play();
                     }
                     break;
                 }
@@ -237,9 +242,7 @@ namespace Enemies {
         }
     }
 
-    Entity worm(const Vec2 position, const std::uint32_t health) {
-        // TODO use health param
-
+    Entity worm(const Vec2 position, const std::uint32_t healthCoeff) {
         constexpr std::size_t segments = 25;
 
         Components::HurtRegions hurt{ .layer = Combat::DamageLayer::Enemy };
@@ -253,7 +256,7 @@ namespace Enemies {
         return Universe::makeEntity(
             Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture()),
             Transform2d(position),
-            Components::Health(1000),
+            Components::Health(1000 * healthCoeff),
             HUD::BossBar{ .name = "The Worm", .font = FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true) },
             hurt,
             Components::DamageSource{
@@ -271,7 +274,8 @@ namespace Enemies {
 
                 SceneUtils::resetPostProcessShader();
             }},
-            Components::DamageSound{ .sound = AssetStore::getHitSound() }
+            Components::DamageSound{ .sound = AssetStore::getHitSound() },
+            EnemyMarker{ .boss = true }
         );
     }
 }

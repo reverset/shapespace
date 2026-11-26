@@ -3,6 +3,7 @@
 
 #include "entities.h"
 #include "events.h"
+#include "GameSpawner.h"
 #include "popupText.h"
 #include "spawners.h"
 #include "stats.h"
@@ -76,13 +77,13 @@ namespace Combat {
                 }
 
                 // damage indicator
-                Universe::defer([damage = dmg, position = sourceTrans->position] {
+                Universe::defer([damage = dmg, position = sourceTrans->position, color = req.info.colorOverride.value_or(WHITE)] {
                     const std::string bangs(RandomGen::random(0, 2), '!');
 
                     EntityDB::popupText(
                         std::format("{}{}", damage, bangs),
                         FontConfig(AssetStore::getJetbrainsMonoRegular(), 8, 1, true),
-                        position, WHITE,
+                        position, color,
                         UtiltiyEntities::PopupStyle::Pop);
                 });
             }
@@ -156,7 +157,8 @@ namespace CombatSystems {
             .registerSystem<Components::DamageSource, const Transform2d>(checkHitAndHurtOverlap);
 
         Universe::onUpdate
-            .registerSystem<Combat::StandardSpawner>(processStandardSpawner);
+        .registerSystem<Combat::StandardSpawner>(processStandardSpawner)
+            .registerSystem<Combat::GameSpawner>(processGameSpawner);
 
         Universe::onUpdate
             .registerSystem<Combat::CombatStats, Components::Health>(processCombatStats);

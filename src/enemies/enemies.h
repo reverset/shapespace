@@ -1,6 +1,7 @@
 #ifndef SHAPESPACE_ENEMIES_H
 #define SHAPESPACE_ENEMIES_H
 
+#include "enemyMarker.h"
 #include "basicEnemy/BasicEnemy.h"
 #include "eel/eel.h"
 #include "engine/universe.h"

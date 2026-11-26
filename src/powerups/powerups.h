@@ -41,7 +41,8 @@ namespace Powerups {
 
     struct PowerupInventory {
         PowerupInventory() = default;
-        explicit PowerupInventory(std::vector<std::unique_ptr<Powerup>> p) : powerups(std::move(p)) {}
+        explicit PowerupInventory(std::vector<std::unique_ptr<Powerup>> p) : powerups(std::move(p)) {
+        }
 
         // EnTT being annoying
         PowerupInventory(PowerupInventory&&) noexcept = default;
@@ -56,6 +57,10 @@ namespace Powerups {
         Combat::CombatStats combatStats;
         for (const auto& p : ECSLayer::registry.get<PowerupInventory>(e).powerups) p->contribute(combatStats);
         ECSLayer::registry.emplace_or_replace<Combat::CombatStats>(e, combatStats);
+    }
+
+    inline void callOnAdd(const Entity owner, PowerupInventory& inv) {
+        for (auto& p : inv.powerups) p->onAddPre(owner);
     }
 
     inline void levelUp(const Entity owner, Powerup& powerup) {

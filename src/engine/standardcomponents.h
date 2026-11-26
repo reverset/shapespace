@@ -128,21 +128,21 @@ struct Transient {
 };
 
 struct Velocity {
-    Vec2 velocity = {0, 0};
+    Vec2 linear = {0, 0};
     float angularVelocity = 0.0f;
 
     explicit Velocity() = default;
 
     explicit Velocity(const Vec2 linearVel) {
-        this->velocity = linearVel;
+        this->linear = linearVel;
     }
 
     explicit Velocity(const float x, float y) {
-        velocity = {x, y};
+        linear = {x, y};
     }
 
     explicit Velocity(const float x, float y, const float theta) {
-        velocity = {x, y};
+        linear = {x, y};
         angularVelocity = theta;
     }
 };
@@ -266,12 +266,12 @@ namespace StandardComponentSystems {
 
     // not automatically registered (for finer control of ordering)
     inline void applyVelocity(const Entity, const Velocity& velocity, Transform2d& trans) {
-        trans.position += velocity.velocity * Universe::getScaledDeltaTime();
+        trans.position += velocity.linear * Universe::getScaledDeltaTime();
         trans.rotation += velocity.angularVelocity * Universe::getScaledDeltaTime();
     }
 
     inline void applyConstantForce(const Entity, const ConstantForce& force, Velocity& vel) {
-        vel.velocity += force.force * Universe::getScaledDeltaTime();
+        vel.linear += force.force * Universe::getScaledDeltaTime();
     }
 
     // works on any component with a tint, such as Sprite

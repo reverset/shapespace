@@ -1,5 +1,7 @@
 #include "powerups.h"
 
+#include "blahaj.h"
+
 void Powerups::Powerup::onAddPre(const Entity owner) {
     recomputeStats(owner);
     onAdd(owner);
@@ -17,6 +19,7 @@ namespace PowerupSystems {
 
     void registerAll() {
         Universe::onUpdate
-            .registerSystem<Powerups::PowerupInventory>(processPowerups);
+            .registerSystem<Powerups::PowerupInventory>(processPowerups)
+            .registerSystem<Blahaj::Blahaj, Transform2d, Velocity, Sprite>(processBlahaj);
     }
 }

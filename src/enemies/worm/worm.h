@@ -44,7 +44,7 @@ namespace Enemies {
         GameTimer starRainStateDuration = GameTimer::ofGameTime(Duration::ofSeconds(15));
 
         GameTimer explodeTimer = GameTimer::ofGameTime(Duration::ofSeconds(5), false);
-        GameTimer smallExplosionTimer = GameTimer::ofGameTime(Duration::ofSeconds(0.1), false);\
+        GameTimer smallExplosionTimer = GameTimer::ofGameTime(Duration::ofSeconds(0.3), false);
 
         Universe::Shake pupilShake = { .trauma = 1.0f, .decayPerSecond = 0 };
 
@@ -72,7 +72,7 @@ namespace Enemies {
     void processWorm(const entt::view<With<Worm, Transform2d, Components::Health, Components::HurtRegions, Components::DamageSource>>&);
     void drawWorm(const entt::view<With<Worm, Transform2d>>&);
 
-    Entity worm(Vec2 position, std::uint32_t health);
+    Entity worm(Vec2 position, std::uint32_t healthCoeff);
 }
 
 #endif //SHAPESPACE_WORM_H

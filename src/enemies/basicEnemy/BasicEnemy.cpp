@@ -28,9 +28,9 @@ namespace Enemies {
             const auto direction = trans.position.directionTo(playerPos, SPEED);
 
             if (trans.position.distanceSquared(playerPos) > STOPPING_DIST_SQ) {
-                vel.velocity = vel.velocity.moveTowards(direction, Universe::getScaledDeltaTime() * ACCEL);
+                vel.linear = vel.linear.moveTowards(direction, Universe::getScaledDeltaTime() * ACCEL);
             } else {
-                vel.velocity = vel.velocity.moveTowardsMagnitude(0, Universe::getScaledDeltaTime() * ACCEL);
+                vel.linear = vel.linear.moveTowardsMagnitude(0, Universe::getScaledDeltaTime() * ACCEL);
             }
 
 

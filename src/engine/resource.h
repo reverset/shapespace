@@ -114,7 +114,7 @@ public:
         return nullptr;
     }
 
-    void play() {
+    void play(const float pitch = 1.0) {
         if (!isLoaded()) {
             Logging::logError("failed to play sound. path={}", path.c_str());
             return;
@@ -123,6 +123,7 @@ public:
 
         const Sound alias = getAlias();
         SetSoundVolume(alias, Audio::audioConfig.volume);
+        SetSoundPitch(alias, pitch);
         PlaySound(alias);
     }
 };

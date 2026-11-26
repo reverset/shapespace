@@ -108,6 +108,11 @@ add_executable(shapespace
         src/powerups/resistance.h
         src/scenes/pauseMenu.cpp
         src/scenes/pauseMenu.h
+        src/combat/GameSpawner.cpp
+        src/combat/GameSpawner.h
+        src/powerups/strength.h
+        src/powerups/blahaj.cpp
+        src/powerups/blahaj.h
 )
 
 target_include_directories(shapespace PRIVATE src)

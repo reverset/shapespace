@@ -8,6 +8,7 @@
 #include "../../engine/universe.h"
 #include "../../engine/standardcomponents.h"
 #include "../../combat/components.h"
+#include "enemies/enemyMarker.h"
 
 namespace Enemies {
     struct BasicEnemy {
@@ -15,10 +16,10 @@ namespace Enemies {
         Duration shootCooldown;
     };
 
-    inline Entity basicEnemy(const Vec2 position, const uint32_t health) {
+    inline Entity basicEnemy(const Vec2 position, const uint32_t healthCoeff) {
         const auto tex = AssetStore::getBlankTexture();
 
-        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.9 ? 0 : 1;
+        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.9 ? 1 : 0;
 
         return Universe::makeEntity(
             Transform2d(position),
@@ -32,13 +33,16 @@ namespace Enemies {
                 .layer = Combat::DamageLayer::Enemy,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
-            Components::Health(health),
+            Components::Health(20 * healthCoeff),
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward, .onDeath = [](const Entity e) {
                 const auto& trans = ECSLayer::registry.get<const Transform2d>(e);
 
                 Particles::play(ParticleDB::pop(32), trans.position, { .tint = RED });
             } },
-            BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) }
+            BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) },
+
+            Components::DamageSound{ .sound = AssetStore::getHitSound() },
+            EnemyMarker{}
         );
     }
 

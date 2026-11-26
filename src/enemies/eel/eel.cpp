@@ -1,5 +1,6 @@
 #include "eel.h"
 
+#include "enemies/enemies.h"
 #include "enemies/enemyUtils.h"
 
 namespace Enemies {
@@ -65,7 +66,7 @@ namespace Enemies {
         }
 
         void updateSprite(Eel& eel, Transform2d& trans, const Velocity& vel, Sprite& sprite, BezierSpine& spine, const float angleToPlayer, const bool facePlayer) {
-            const float mag = (vel.velocity.magnitude() - 50.0f) / 100.0f;
+            const float mag = (vel.linear.magnitude() - 50.0f) / 100.0f;
             const float phaseSpeed = GameUtil::clamp(12.0f * mag, 6.0f, 12.0f);
             eel.phase += phaseSpeed * Universe::getScaledDeltaTime();
 
@@ -77,7 +78,7 @@ namespace Enemies {
 
     }
 
-    Entity eel(const Vec2 position, const uint32_t health) {
+    Entity eel(const Vec2 position, const uint32_t healthCoeff) {
         const Transform2d trans(position);
         Sprite sprite(AssetStore::getEelTexture());
         sprite.setScale(2.0f);
@@ -91,7 +92,7 @@ namespace Enemies {
         hurt.regions.resize(std::size(bodySamples), { .box = Geometry::LocalBox(Vec2::zero()) });
         updateHurtboxes(hurt, spine, trans, sprite);
 
-        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.6 ? 0 : 1;
+        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.6 ? 1 : 0;
 
         return Universe::makeEntity(
             trans,
@@ -99,7 +100,7 @@ namespace Enemies {
             sprite,
             RenderLayer(0),
             std::move(hurt),
-            Components::Health(health), spine,
+            Components::Health(40 * healthCoeff), spine,
             eel,
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward },
 
@@ -111,7 +112,10 @@ namespace Enemies {
                     .interval = Duration::ofSeconds(0.5),
                 },
                 .hitParticles = ParticleDB::pop(),
-            }
+            },
+
+            Components::DamageSound{ .sound = AssetStore::getHitSound() },
+            EnemyMarker{}
         );
     }
 
@@ -147,14 +151,14 @@ namespace Enemies {
 
                         eel.target = playerPos + Vec2::randomDirection(DISTANCE_FROM_PLAYER);
                     }
-                    vel.velocity = vel.velocity.lerp(directionToTarget, Universe::getScaledDeltaTime() * ACCEL);
+                    vel.linear = vel.linear.lerp(directionToTarget, Universe::getScaledDeltaTime() * ACCEL);
                     break;
                 case EelState::Lunging:
-                    vel.velocity = eel.target;
+                    vel.linear = eel.target;
                     if (eel.lastStateSwitch.hasElapsed(LUNGE_DURATION)) {
                         eel.state = EelState::Stalking;
                         eel.lastTargetPick = Timestamp::now();
-                        vel.velocity = Vec2::zero();
+                        vel.linear = Vec2::zero();
                     }
 
                     break;

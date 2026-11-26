@@ -81,7 +81,7 @@ namespace Particles {
                     const Origin origin{
                         .position = trans.position + emitter.offset.rotate(trans.rotation),
                         .rotation = trans.rotation + emitter.rotation,
-                        .inheritedVelocity = velocity ? velocity->velocity * emitter.inheritVelocity : Vec2::zero(),
+                        .inheritedVelocity = velocity ? velocity->linear * emitter.inheritVelocity : Vec2::zero(),
                         .tint = emitter.tint,
                         .scale = 1.0f,
                     };

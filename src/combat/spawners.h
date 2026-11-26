@@ -9,11 +9,9 @@
 
 namespace Combat {
     namespace {
-
-        // todo, send in health bonus perhaps
         constexpr std::array<Entity(*)(Vec2, std::uint32_t), 2> choices = { Enemies::basicEnemy, Enemies::eel };
 
-        constexpr float SPAWN_RADIUS = 300.0f;
+        constexpr float SPAWN_RADIUS = 400.0f;
     }
 
     struct StandardSpawner {
@@ -52,7 +50,7 @@ namespace CombatSystems {
                     if (!Universe::isValid(spawnerEntity)) return;
                     const auto makeEnemy = RandomGen::pick(Combat::choices);
                     const auto offset = playerPos + Vec2::randomDirection(Combat::SPAWN_RADIUS);
-                    const auto e = makeEnemy(offset, 50);
+                    const auto e = makeEnemy(offset, 1);
 
                     if (auto* s = ECSLayer::registry.try_get<Combat::StandardSpawner>(spawnerEntity))
                         s->enemies.push_back(e);

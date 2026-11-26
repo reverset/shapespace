@@ -240,7 +240,7 @@ namespace Universe {
 
         RandomGen::init();
 
-        SetConfigFlags(FLAG_WINDOW_ALWAYS_RUN | FLAG_WINDOW_RESIZABLE);
+        SetConfigFlags(FLAG_WINDOW_ALWAYS_RUN | FLAG_WINDOW_RESIZABLE | FLAG_VSYNC_HINT);
         InitWindow(width, height, title);
         InitAudioDevice();
         SetExitKey(0);

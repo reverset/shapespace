@@ -119,6 +119,21 @@ namespace AssetStore {
                 return rtex;
             })
         );
+
+        man->registerResource(
+            "boom",
+            new SoundResource("freesound/boom/boom.wav")
+        );
+
+        man->registerResource(
+            "boom2",
+            new SoundResource("freesound/boom2/boom2.wav")
+        );
+
+        man->registerResource(
+            "blahaj",
+            new TextureResource("blahaj.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -191,6 +206,18 @@ namespace AssetStore {
 
     inline TextureResource* getInventoryPanelTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("inventory-panel");
+    }
+
+    inline SoundResource* getBoomSound() {
+        return *Universe::getResourceManager()->getResource<SoundResource>("boom");
+    }
+
+    inline SoundResource* getBoom2Sound() {
+        return *Universe::getResourceManager()->getResource<SoundResource>("boom2");
+    }
+
+    inline TextureResource* getBlahaj() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("blahaj");
     }
 };
 

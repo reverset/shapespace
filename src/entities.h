@@ -13,7 +13,7 @@
 #include "engine/geometry.h"
 
 namespace EntityDB {
-    inline Entity bullet(const Combat::DamageEffect& damage, const Vec2 position, const Vec2 velocity, Color tint = WHITE, const Duration lifetime = Duration::ofSeconds(3)) {
+    inline Entity bullet(const Combat::DamageEffect& damage, const Vec2 position, const Vec2 velocity, const Color tint = WHITE, const Duration lifetime = Duration::ofSeconds(3)) {
         const auto res = AssetStore::getBulletTexture();
 
         auto emitter = Particles::Emitter{ .effect = ParticleDB::ghost(res, tint, res->getDimensions().x * 0.4f) };

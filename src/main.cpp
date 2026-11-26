@@ -104,17 +104,6 @@ int main() {
 
         Scenes::gameScene();
 
-        // PlayerSystems::make(Vec2::zero());
-
-        // Enemies::basicEnemy(Vec2(200, 0), 100);
-        // Enemies::eel(Vec2(100, 100), 100);
-
-        // StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
-
-
-        // Enemies::worm(Vec2(0, -200), 1);
-        // Combat::standardSpawner(30);
-
     }, [] {});
 
     return 0;
