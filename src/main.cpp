@@ -15,6 +15,7 @@
 #include "inventory/inventory.h"
 #include "powerups/powerups.h"
 #include "scenes/gameScene.h"
+#include "scenes/pauseMenu.h"
 #include "scenes/scenes.h"
 
 constexpr bool SHOW_HIT_OUTLINES = false;
@@ -38,7 +39,15 @@ static void setupBinds() {
         },
     });
     Universe::getInputManager()->bindBoolean("inventory", {
-        .keyboard = [] { return IsKeyPressed(KEY_TAB) || IsKeyPressed(KEY_I); },
+        .keyboard = [] { return IsKeyPressed(KEY_TAB); },
+    });
+
+    Universe::getInputManager()->bindBoolean("dash", {
+        .keyboard = [] { return IsKeyPressed(KEY_SPACE); },
+    });
+
+    Universe::getInputManager()->bindBoolean("pause", {
+        .keyboard = [] { return IsKeyPressed(KEY_ESCAPE); },
     });
 }
 
@@ -82,6 +91,7 @@ int main() {
         SceneSystems::registerAll();
         PowerupSystems::registerAll();
         InventorySystems::registerAll();
+        PauseMenuSystems::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);

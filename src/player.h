@@ -16,7 +16,9 @@
 
 // TODO clean up into a separate compilation unit!
 
-struct Player {};
+struct Player {
+    GameTimer dashTimer = GameTimer::ofGameTime(Duration::ofSeconds(3), false);
+};
 
 namespace PlayerSystems {
     inline Entity make(const Vec2 position) {
@@ -59,7 +61,7 @@ namespace PlayerSystems {
         return e;
     }
 
-    static void playerTick(const Entity e, Transform2d& trans, Velocity& vel) {
+    static void playerTick(const Entity e, Player& player, Transform2d& trans, Velocity& vel) {
         if (Universe::isPaused()) return;
 
         const auto input = Universe::getInputManager();
@@ -78,13 +80,12 @@ namespace PlayerSystems {
             });
         }
 
-        if (IsMouseButtonPressed(1)) {
-            Universe::defer([pos = trans.position, e, mousePos] {
-
-                const auto bulletVel = pos.directionTo(mousePos, 400);
-
-                EntityDB::starbullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e), pos, bulletVel);
-            });
+        if (Universe::getInputManager()->testBooleanBind(KeyboardAndMouse, "dash")) {
+            if (!vel.velocity.isApproxZero() && (player.dashTimer.hasElapsed() || !player.dashTimer.isRunning())) {
+                Particles::play(ParticleDB::ring(), trans.position);
+                player.dashTimer.reset();
+                trans.position += vel.velocity.resize(50);
+            }
         }
 
         trans.rotation = trans.position.directionTo(mousePos).toAngle() - PI/2.0f;

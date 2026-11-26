@@ -20,7 +20,8 @@ struct Tween {
         : tweener(tweener), usesGameTime(usesGameTime), desiredLength(length) {}
 
     void start() {
-        startTime = Timestamp::now();
+        if (usesGameTime) startTime = Timestamp::now();
+        else startTime = Timestamp::nowRealTime();
     }
 
     [[nodiscard]] bool hasStarted() const {
@@ -34,7 +35,9 @@ struct Tween {
     [[nodiscard]] std::optional<T> calculate() const {
         if (!hasStarted()) return std::nullopt;
 
-        const double norm = startTime.normalizedElapsed(desiredLength);
+        const double norm = usesGameTime
+                    ? startTime.normalizedElapsed(desiredLength)
+                    : startTime.normalizedElapsedRealTime(desiredLength);
 
         return tweener(norm);
     }
@@ -65,6 +68,17 @@ namespace Tweeners {
 }
 
 namespace Anim {
+    [[nodiscard]] inline float easeOutCubic(const float t) {
+        const float u = 1.0f - t;
+        return 1.0f - u * u * u;
+    }
+
+    [[nodiscard]] inline float easeOutBack(const float t) {
+        constexpr float c1 = 1.70158f;
+        constexpr float c3 = c1 + 1.0f;
+        const float u = t - 1.0f;
+        return 1.0f + c3 * u * u * u + c1 * u * u;
+    }
 }
 
 #endif

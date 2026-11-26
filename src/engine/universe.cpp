@@ -44,6 +44,11 @@ namespace Universe {
     Camera2D camera;
 
     bool shutdown = false;
+
+    void requestShutdown() {
+        shutdown = true;
+    }
+
     double gameTime = 0.0;
     double timeScale = 1.0;
     ResourceManager* resourceManager;
@@ -185,7 +190,7 @@ namespace Universe {
 
         onIrregularUpdate.tick(getGameTime());
 
-        cameraShake.update(getScaledDeltaTime());
+        cameraShake.update(GetFrameTime()); // scaled time doesn't work well
     }
 
     static void deInit(const std::function<void()>& stop) {
@@ -236,9 +241,9 @@ namespace Universe {
         RandomGen::init();
 
         SetConfigFlags(FLAG_WINDOW_ALWAYS_RUN | FLAG_WINDOW_RESIZABLE);
-
         InitWindow(width, height, title);
         InitAudioDevice();
+        SetExitKey(0);
 
         worldTexture = LoadRenderTexture(renderWidth, renderHeight);
         SetTextureFilter(worldTexture.texture, TEXTURE_FILTER_BILINEAR);

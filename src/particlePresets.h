@@ -141,6 +141,23 @@ namespace ParticleDB {
         });
         return effect;
     }
+
+    inline const P::EffectRef& stillGhost(TextureResource* res, const Color tint, const float size) {
+        static const auto effect = P::make({
+            .count = 1,
+            .duration = Duration::ofSeconds(0),
+            .emission = P::explosiveness(1.0f),
+            .position = Vec2::zero(),
+            .velocity = Vec2::zero(),
+            .lifetime = 1.0,
+            .size = size,
+            .color = tint,
+            .texture = res,
+            .blend = BLEND_ADDITIVE,
+            .layer = P::Layer::BelowSprites,
+        });
+        return effect;
+    }
 }
 
 #endif //SHAPESPACE_PARTICLEPRESETS_H

@@ -4,6 +4,7 @@
 
 #include "combat/components.h"
 #include "engine/ecslayer.h"
+#include "engine/shake.h"
 #include "engine/standardcomponents.h"
 #include "engine/vec.h"
 
@@ -12,6 +13,7 @@ namespace Enemies {
         Far,
         Wandering,
         Squeezing,
+        Dying,
     };
 
     struct WormSegment {
@@ -29,6 +31,7 @@ namespace Enemies {
         TextureResource* wormBodyTex;
         TextureResource* wormFaceTex;
         TextureResource* wormPupilTex;
+        TextureResource* wormPupilDeadTex;
 
         Vec2 target = Vec2::zero();
         WormState state = WormState::Far;
@@ -40,14 +43,20 @@ namespace Enemies {
         GameTimer starRainTimer = GameTimer::ofGameTime(Duration::ofSeconds(0.5));
         GameTimer starRainStateDuration = GameTimer::ofGameTime(Duration::ofSeconds(15));
 
+        GameTimer explodeTimer = GameTimer::ofGameTime(Duration::ofSeconds(5), false);
+        GameTimer smallExplosionTimer = GameTimer::ofGameTime(Duration::ofSeconds(0.1), false);\
+
+        Universe::Shake pupilShake = { .trauma = 1.0f, .decayPerSecond = 0 };
+
         explicit Worm(
             const Vec2 startingPos,
             const std::uint32_t segmentCount,
             const float scale,
             TextureResource* wormBodyTex,
             TextureResource* wormFaceTex,
-            TextureResource* wormPupilTex
-        ) : scale(scale), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex) {
+            TextureResource* wormPupilTex,
+            TextureResource* wormPupilDeadTex
+        ) : scale(scale), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex), wormPupilDeadTex(wormPupilDeadTex) {
             for (std::uint32_t i = 0; i < segmentCount; i++) {
                 segments.push_back(WormSegment{
                     .position = startingPos - Vec2((i+1) * 30, 0)

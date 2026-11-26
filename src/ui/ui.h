@@ -42,6 +42,10 @@ namespace UI {
     void text(const Context& ctx, const char* str, Vec2 pos, float size, Color color, Align align = Align::Left);
 
     [[nodiscard]] bool button(const Context& ctx, Rectangle rect, const char* label, float textSize = 12.0f, bool disabled = false);
+
+    [[nodiscard]] inline Rectangle centeredRect(const Rectangle&& rect) {
+        return { .x = rect.x - rect.width / 2, .y = rect.y - rect.height / 2, .width = rect.width, .height = rect.height };
+    }
 }
 
 #endif //SHAPESPACE_UI_H

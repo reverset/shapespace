@@ -106,6 +106,8 @@ add_executable(shapespace
         src/ui/ui.cpp
         src/ui/ui.h
         src/powerups/resistance.h
+        src/scenes/pauseMenu.cpp
+        src/scenes/pauseMenu.h
 )
 
 target_include_directories(shapespace PRIVATE src)

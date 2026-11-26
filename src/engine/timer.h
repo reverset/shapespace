@@ -12,8 +12,9 @@ struct Duration {
         return Duration(0);
     }
 
-    [[nodiscard]] constexpr double toSeconds() const {
-        return static_cast<double>(millis) / 1000.0;
+    template <std::floating_point T = double>
+    [[nodiscard]] constexpr T toSeconds() const {
+        return static_cast<T>(millis) / static_cast<T>(1000.0);
     }
 
     [[nodiscard]] constexpr std::uint64_t toMillis() const {

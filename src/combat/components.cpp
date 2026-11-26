@@ -30,7 +30,7 @@ namespace Components {
         if (lastHit == lastHitTimes.end()) return true;
 
         return policy.mode == Combat::HitMode::RepeatAfterInterval
-            && gameTime >= lastHit->second + policy.interval.toSeconds();
+            && gameTime >= lastHit->second + policy.interval.toSeconds<float>();
     }
 
     void DamageSource::recordHit(const Entity target, const double gameTime) {

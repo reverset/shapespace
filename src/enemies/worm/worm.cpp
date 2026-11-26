@@ -38,24 +38,34 @@ namespace Enemies {
                 worm.segments[i].angle = (front - back).toAngle();
             }
 
+            const bool hasDmgVolumes = !dmgSource.volumes.empty();
+
             const Vec2 dim2 = dim * 0.65;
             for (size_t i = 0; i < worm.segments.size(); ++i) {
                 const Vec2 local = worm.segments.at(i).position - trans.position;
                 const Geometry::LocalBox box(dim * worm.scale, local - (dim * worm.scale * 0.5f));
                 hurt.regions[i].box = box;
 
-                const Geometry::LocalBox box2(dim2 * worm.scale, local - (dim2 * worm.scale * 0.5f));
-                dmgSource.volumes[i] = box2;
+                if (hasDmgVolumes) {
+                    const Geometry::LocalBox box2(dim2 * worm.scale, local - (dim2 * worm.scale * 0.5f));
+                    dmgSource.volumes[i] = box2;
+                }
             }
 
             // for the head both hit and hurt boxes and half in size
             auto& headBox = hurt.regions[hurt.regions.size() - 1];
             const auto desiredHeadBox = Geometry::LocalBox(dim2 * worm.scale, -(dim2 * worm.scale * 0.5f));
             headBox.box = desiredHeadBox;
-            dmgSource.volumes[dmgSource.volumes.size() - 1] = desiredHeadBox;
+            if (hasDmgVolumes) {
+                dmgSource.volumes[dmgSource.volumes.size() - 1] = desiredHeadBox;
+            }
         }
 
         [[nodiscard]] Vec2 getPupilOffset(const Worm& worm, const Transform2d& trans, const std::optional<Transform2d*> ptrans) {
+            if (worm.state == WormState::Dying) {
+                return worm.pupilShake.offset(2);
+            }
+
             Vec2 pupilOffset = Vec2::zero();
             if (ptrans.has_value()) {
                 pupilOffset = trans.position.directionTo((*ptrans)->position, worm.scale * 2);
@@ -73,6 +83,11 @@ namespace Enemies {
             worm.starRainStateDuration.reset();
 
             worm.lastStateSwitch = Timestamp::now();
+
+            if (state == WormState::Dying) {
+                worm.explodeTimer.reset();
+                worm.smallExplosionTimer.reset();
+            }
         }
 
         void checkFarStateSwitch(Worm& worm) {
@@ -167,6 +182,26 @@ namespace Enemies {
 
                     break;
                 }
+                case WormState::Dying: {
+                    if (!dmgSource.volumes.empty()) {
+                        dmgSource.volumes.clear();
+                    }
+
+                    if (worm.smallExplosionTimer.hasElapsedAdvance()) {
+                        const auto& segmentToBoom = RandomGen::pick(worm.segments);
+
+                        Particles::play(ParticleDB::explosion(), segmentToBoom.position);
+                    }
+
+                    if (worm.explodeTimer.hasElapsed()) {
+                        for (auto& segment : worm.segments) {
+                            Particles::play(ParticleDB::explosion(), segment.position, { .tint = PURPLE });
+                        }
+
+                        Universe::queueDestroy(entity);
+                    }
+                    break;
+                }
             }
 
 
@@ -187,6 +222,7 @@ namespace Enemies {
             const auto wormBody = worm.wormBodyTex;
             const auto wormFace = worm.wormFaceTex;
             const auto wormPupil = worm.wormPupilTex;
+            const auto wormPupilDead = worm.wormPupilDeadTex;
 
             for (std::int32_t i = worm.segments.size() - 1; i >= 0; i--) {
                 const auto segment = worm.segments.at(i);
@@ -195,7 +231,9 @@ namespace Enemies {
             }
 
             wormFace->render(trans.position, worm.headAngle, worm.scale, WHITE);
-            wormPupil->render(trans.position + getPupilOffset(worm, trans, ptrans), worm.headAngle, worm.scale, WHITE);
+
+            const auto pupil = worm.state == WormState::Dying ? wormPupilDead : wormPupil;
+            pupil->render(trans.position + getPupilOffset(worm, trans, ptrans), worm.headAngle, worm.scale, WHITE);
         }
     }
 
@@ -213,7 +251,7 @@ namespace Enemies {
         hitRegions.resize(segments+1, { Geometry::LocalBox(Vec2::zero()) });
 
         return Universe::makeEntity(
-            Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture()),
+            Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture()),
             Transform2d(position),
             Components::Health(1000),
             HUD::BossBar{ .name = "The Worm", .font = FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true) },
@@ -226,7 +264,11 @@ namespace Enemies {
                     .interval = Duration::ofSeconds(1),
                 }
             },
-            Components::PostMortem{ .destroy = true, .experienceAward = 10, .onDeath = [](const auto _) {
+            Components::PostMortem{ .destroy = false, .experienceAward = 10, .onDeath = [](const auto entity) {
+                if (auto* worm = ECSLayer::registry.try_get<Worm>(entity)) {
+                    switchState(*worm, WormState::Dying);
+                }
+
                 SceneUtils::resetPostProcessShader();
             }},
             Components::DamageSound{ .sound = AssetStore::getHitSound() }

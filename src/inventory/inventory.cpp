@@ -11,19 +11,13 @@
 #include "player.h"
 #include "engine/universe.h"
 #include "powerups/powerups.h"
+#include "scenes/pauseMenu.h"
 
 namespace {
     constexpr float OPEN_SECONDS = 0.2f;
     constexpr float MAX_TILT = 4.0f * DEG2RAD;
     constexpr float TILT_FOLLOW = 10.0f;
     constexpr float FOVY = 45.0f;
-
-    float easeOutBack(const float t) {
-        constexpr float c1 = 1.70158f;
-        constexpr float c3 = c1 + 1.0f;
-        const float u = t - 1.0f;
-        return 1.0f + c3 * u * u * u + c1 * u * u;
-    }
 
     Vec2 renderSize() {
         return {static_cast<float>(Universe::getRenderResolutionWidth()), static_cast<float>(Universe::getRenderResolutionHeight())};
@@ -81,6 +75,8 @@ namespace Inventory {
     }
 
     void open(const Entity owner) {
+        if (PauseMenu::isOpen()) return;
+
         if (const Entity existing = findMenu(); existing != entt::null) {
             auto& menu = ECSLayer::registry.get<InventoryMenu>(existing);
             if (menu.closing) {
@@ -143,7 +139,7 @@ namespace InventorySystems {
             const Vec2 offset = ((mouse - halfScreen) / halfScreen).clamp(Vec2::square(-1.0f), Vec2::square(1.0f));
             menu.tilt = menu.tilt.lerp(offset * MAX_TILT, 1.0f - std::exp(-TILT_FOLLOW * dt));
 
-            const float pop = easeOutBack(menu.openness);
+            const float pop = Anim::easeOutBack(menu.openness);
             const float scale = GameUtil::lerp(0.85f, 1.0f, pop);
             const float rise = (1.0f - pop) * -30.0f;
             const float flip = (1.0f - pop) * -0.6f;

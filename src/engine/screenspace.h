@@ -1,6 +1,7 @@
 #ifndef SHAPESPACE_SCREENSPACE_H
 #define SHAPESPACE_SCREENSPACE_H
 
+#include "universe.h"
 #include "vec.h"
 
 namespace ScreenSpace {
@@ -28,6 +29,22 @@ namespace VirtualScreenSpace {
 
     [[nodiscard]] inline Vec2 percentFromBL(const Vec2 percent) {
         return Vec2(Universe::getRenderResolutionWidth() * percent.x, Universe::getRenderResolutionHeight() * (1.0f - percent.y));
+    }
+
+    [[nodiscard]] inline Vec2 center() {
+        return percentFromTL(Vec2(0.5, 0.5));
+    }
+
+    [[nodiscard]] inline Vec2 getMouse() {
+        return Universe::getVirtualScreenPosition(GetMousePosition());
+    }
+
+    [[nodiscard]] inline float getWidth() {
+        return Universe::getRenderResolutionWidth();
+    }
+
+    [[nodiscard]] inline float getHeight() {
+        return Universe::getRenderResolutionHeight();
     }
 }
 

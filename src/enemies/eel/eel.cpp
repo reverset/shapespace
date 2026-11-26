@@ -91,6 +91,8 @@ namespace Enemies {
         hurt.regions.resize(std::size(bodySamples), { .box = Geometry::LocalBox(Vec2::zero()) });
         updateHurtboxes(hurt, spine, trans, sprite);
 
+        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.6 ? 0 : 1;
+
         return Universe::makeEntity(
             trans,
             Velocity(),
@@ -99,7 +101,7 @@ namespace Enemies {
             std::move(hurt),
             Components::Health(health), spine,
             eel,
-            Components::PostMortem{ .destroy = true },
+            Components::PostMortem{ .destroy = true, .experienceAward = xpReward },
 
             Components::DamageSource{
                 .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null),

@@ -53,6 +53,8 @@ namespace Universe {
 
     bool isBusy();
 
+    void requestShutdown();
+
     inline bool isValid(const Entity entity) {
         return ECSLayer::registry.valid(entity);
     }
@@ -187,24 +189,36 @@ struct Timestamp {
         return Timestamp(Universe::getGameTime());
     }
 
+    [[nodiscard]] static Timestamp nowRealTime() {
+        return Timestamp(Universe::getTime());
+    }
+
     [[nodiscard]] bool hasElapsed(const Duration dur) const {
-        return Universe::getGameTime() > moment + dur.toSeconds();
+        return Universe::getGameTime() > moment + dur.toSeconds<double>();
     }
 
     [[nodiscard]] bool hasElapsedRealTime(const Duration dur) const {
-        return Universe::getTime() > moment + dur.toSeconds();
+        return Universe::getTime() > moment + dur.toSeconds<double>();
     }
 
     [[nodiscard]] double normalizedElapsed(const Duration max) const {
         return GameUtil::clamp(
-            (Universe::getGameTime() - moment) / max.toSeconds(), 
+            (Universe::getGameTime() - moment) / max.toSeconds<double>(),
+            0.0,
+            1.0
+        );
+    }
+
+    [[nodiscard]] double normalizedElapsedRealTime(const Duration max) const {
+        return GameUtil::clamp(
+            (Universe::getTime() - moment) / max.toSeconds<double>(),
             0.0,
             1.0
         );
     }
 
     [[nodiscard]] Timestamp shift(const Duration dur) const {
-        return Timestamp (moment + dur.toSeconds());
+        return Timestamp (moment + dur.toSeconds<double>());
     }
 
     constexpr bool operator==(const Timestamp& other) const {
@@ -251,7 +265,7 @@ public:
 
     [[nodiscard]] bool hasElapsed() const {
         if (!isRunning()) return false;
-        return triggerThreshold.toSeconds() < getElapsed();
+        return triggerThreshold.toSeconds<double>() < getElapsed();
     }
 
     bool hasElapsedAdvance() {

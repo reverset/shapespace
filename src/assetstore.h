@@ -92,6 +92,11 @@ namespace AssetStore {
         );
 
         man->registerResource(
+            "worm-pupil-dead",
+            new TextureResource("worm/wormP2.png")
+        );
+
+        man->registerResource(
             "star",
             new TextureResource("star.png")
         );
@@ -166,6 +171,10 @@ namespace AssetStore {
 
     inline TextureResource* getWormPupilTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("worm-pupil");
+    }
+
+    inline TextureResource* getWormPupilDeadTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("worm-pupil-dead");
     }
 
     inline TextureResource* getStarTexture() {

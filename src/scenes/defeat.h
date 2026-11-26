@@ -9,6 +9,7 @@ namespace Scenes {
     struct DefeatScene {
         FontConfig font;
         Tween<std::string> revealText;
+        float slowness = 0.0f;
     };
 
     Entity defeat();

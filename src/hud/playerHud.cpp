@@ -17,7 +17,7 @@ namespace HUDSystems {
         const auto entity = view.front();
         if (entity == entt::null) return;
 
-        auto [health] = view.get<Player, const Components::Health>(entity);
+        auto [_, health] = view.get<Player, const Components::Health>(entity);
 
         constexpr float startAngle = -90.0f;
         const float endAngle = startAngle + health.getHealthPercentage() * 360.0f;
@@ -52,7 +52,7 @@ namespace HUDSystems {
 
     void drawHealth(const entt::view<With<Player, const Components::Health>>& view) {
         if (view.front() == entt::null) return;
-        auto [health] = view.get<Player, const Components::Health>(view.front());
+        auto [_, health] = view.get<Player, const Components::Health>(view.front());
 
         const Vec2 pos = VirtualScreenSpace::percentFromBL(Vec2(0.1f, 0.1f));
 

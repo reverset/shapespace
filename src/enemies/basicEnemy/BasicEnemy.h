@@ -18,6 +18,8 @@ namespace Enemies {
     inline Entity basicEnemy(const Vec2 position, const uint32_t health) {
         const auto tex = AssetStore::getBlankTexture();
 
+        const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.9 ? 0 : 1;
+
         return Universe::makeEntity(
             Transform2d(position),
             Velocity(),
@@ -31,7 +33,7 @@ namespace Enemies {
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
             Components::Health(health),
-            Components::PostMortem{ .destroy = true, .onDeath = [](const Entity e) {
+            Components::PostMortem{ .destroy = true, .experienceAward = xpReward, .onDeath = [](const Entity e) {
                 const auto& trans = ECSLayer::registry.get<const Transform2d>(e);
 
                 Particles::play(ParticleDB::pop(32), trans.position, { .tint = RED });
