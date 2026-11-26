@@ -9,6 +9,7 @@
 
 #include "assetstore.h"
 #include "player.h"
+#include "engine/anim.h"
 #include "engine/universe.h"
 #include "powerups/powerups.h"
 #include "scenes/pauseMenu.h"

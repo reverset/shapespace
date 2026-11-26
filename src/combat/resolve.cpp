@@ -8,6 +8,7 @@
 #include "spawners.h"
 #include "stats.h"
 #include "engine/universe.h"
+#include "powerups/powerups.h"
 
 namespace Combat {
 

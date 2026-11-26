@@ -10,7 +10,7 @@ namespace Scenes {
     void gameScene() {
         SceneUtils::resetWorld();
 
-        PlayerSystems::make(Vec2::zero());
+        PlayerSystems::player(Vec2::zero());
 
         StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
 

@@ -113,6 +113,7 @@ add_executable(shapespace
         src/powerups/strength.h
         src/powerups/blahaj.cpp
         src/powerups/blahaj.h
+        src/player.cpp
 )
 
 target_include_directories(shapespace PRIVATE src)

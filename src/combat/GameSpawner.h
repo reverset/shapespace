@@ -12,6 +12,7 @@ namespace Combat {
         GameTimer spawnDelay = GameTimer::ofGameTime(Duration::ofSeconds(1));
         std::size_t bossIndex = 0;
         bool isBossWave = false;
+        std::size_t wave = 1;
     };
 
     Entity gameSpawner();

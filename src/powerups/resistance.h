@@ -1,4 +1,4 @@
-#ifndef SHAPESPACE_RESISTANCE_H
+z#ifndef SHAPESPACE_RESISTANCE_H
 #define SHAPESPACE_RESISTANCE_H
 #include "powerups.h"
 
@@ -9,7 +9,7 @@ namespace PowerupDB {
         }
 
         [[nodiscard]] std::uint64_t maxLevel() const override {
-            return 10;
+            return 20;
         }
 
         [[nodiscard]] std::uint64_t levelCost() const override {

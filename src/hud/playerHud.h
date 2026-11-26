@@ -5,7 +5,8 @@
 #include "entt/entity/view.hpp"
 
 namespace HUD {
-
+    void bossIndicator(const std::string& text);
+    [[nodiscard]] bool isBossIndicatorOpen();
 }
 
 namespace HUDSystems {

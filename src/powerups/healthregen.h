@@ -17,7 +17,7 @@ namespace PowerupDB {
         }
 
         void contribute(Combat::CombatStats& stats) const override {
-            stats.regenPerSec += level * 2;
+            stats.regenPerSec += level * 1.2;
         }
     };
 }

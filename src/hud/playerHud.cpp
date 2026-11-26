@@ -3,14 +3,74 @@
 #include "components.h"
 #include "combat/events.h"
 #include "../engine/shake.h"
+#include "engine/anim.h"
 #include "engine/screenspace.h"
 
+namespace {
+    // This all should be moved to some hud entity for consistency
+    Universe::Shake heartShake{ .decayPerSecond = 2.0f };
+
+    TextureResource* getBossComingIndicator() {
+        static TextureResource* tex = AssetStore::getBossComingIndicator();
+        return tex;
+    }
+
+    FontConfig& getBossIndicatorFontConfig() {
+        static auto fontConfig = FontConfig(AssetStore::getJetbrainsMonoRegular(), 32, 1, true);
+        return fontConfig;
+    }
+
+    constexpr Duration bossIndicatorDuration = Duration::ofSeconds(3);
+
+    std::string bossIndicatorText;
+    Timestamp bossIndicatorTimestamp = Timestamp::longAgo();
+}
+
 namespace HUD {
+    void bossIndicator(const std::string& text) {
+        bossIndicatorText = text;
+        bossIndicatorTimestamp = Timestamp::now();
+    }
+
+    bool isBossIndicatorOpen() {
+        return !bossIndicatorTimestamp.hasElapsed(bossIndicatorDuration);
+    }
 }
 
 namespace HUDSystems {
-    namespace {
-        Universe::Shake heartShake{ .decayPerSecond = 2.0f };
+    static void renderBossIndicator() {
+        if (!HUD::isBossIndicatorOpen()) return;
+        const auto pos = VirtualScreenSpace::center() + Vec2(0, -100);
+
+        const auto& fontConfig = getBossIndicatorFontConfig();
+        const float textWidth = fontConfig.font->measure(bossIndicatorText.c_str(), fontConfig.fontSize, fontConfig.spacing).x;
+
+        // const float bannerWidth = std::max(450.0f, textWidth + 180.0f);
+        const float bannerWidth = VirtualScreenSpace::getWidth();
+        constexpr float bannerHeight = 44.0f;
+
+        const auto shader = AssetStore::getBossIndicatorShader();
+        const bool hasShader = shader->isLoaded();
+        if (hasShader) {
+            shader->setField("time", static_cast<float>(bossIndicatorTimestamp.normalizedElapsed(bossIndicatorDuration) * bossIndicatorDuration.toSeconds<double>()));
+            shader->setField("duration", bossIndicatorDuration.toSeconds<float>());
+            shader->setField("size", Vec2(bannerWidth, bannerHeight));
+            shader->setField("textWidth", textWidth);
+            shader->begin();
+        }
+
+        const auto tex = *getBossComingIndicator()->getTexture();
+        DrawTexturePro(tex,
+            {0, 0, static_cast<float>(tex.width), static_cast<float>(tex.height)},
+            {pos.x, pos.y, bannerWidth, bannerHeight},
+            {bannerWidth * 0.5f, bannerHeight * 0.5f},
+            0.0f,
+            WHITE);
+
+        if (hasShader) shader->end();
+
+        const auto text = Anim::typewriter(bossIndicatorText, bossIndicatorTimestamp.normalizedElapsed(bossIndicatorDuration - Duration::ofSeconds(2)));
+        getBossIndicatorFontConfig().render(text.c_str(), pos, WHITE);
     }
 
     void updateHealthOverlay(const entt::view<With<Player, const Components::Health>>& view) {
@@ -25,7 +85,7 @@ namespace HUDSystems {
         const auto heart = AssetStore::getHeartTexture();
         const auto rtex = *AssetStore::getHeartOverlayTexture()->getRenderTexture();
 
-        const Vec2 center = Vec2(rtex.texture.width, rtex.texture.height) * 0.5f;
+        const Vec2 center = Vec2::fromInts(rtex.texture.width, rtex.texture.height) * 0.5f;
 
         BeginTextureMode(rtex);
 
@@ -92,7 +152,8 @@ namespace HUDSystems {
 
         Universe::onRenderUi
             .registerSystem<Player, Components::Health>(drawHealth)
-            .registerSystem<HUD::BossBar, Components::Health>(drawBossBar);
+            .registerSystem<HUD::BossBar, Components::Health>(drawBossBar)
+            .registerCallable(renderBossIndicator);
 
         Combat::DamageEvent::listen([](const auto event) {
             const auto req = event.result.request;

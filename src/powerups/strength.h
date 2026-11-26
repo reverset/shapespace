@@ -17,7 +17,7 @@ namespace PowerupDB {
         }
 
         void contribute(Combat::CombatStats& stats) const override {
-            stats.damageMult *= std::max(level * 0.5f, 1.0f);
+            stats.damageMult *= std::pow(level, 1.4);
         }
     };
 }

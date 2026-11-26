@@ -13,7 +13,7 @@ namespace PowerupDB {
         }
 
         [[nodiscard]] std::uint64_t levelCost() const override {
-            return 2;
+            return 5;
         }
 
         void onAdd(Entity owner) override;

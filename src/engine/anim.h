@@ -79,6 +79,10 @@ namespace Anim {
         const float u = t - 1.0f;
         return 1.0f + c3 * u * u * u + c1 * u * u;
     }
+
+    [[nodiscard]] inline std::string typewriter(const std::string& text, const double t) {
+        return text.substr(0, static_cast<unsigned long>(t * text.size()));
+    }
 }
 
 #endif

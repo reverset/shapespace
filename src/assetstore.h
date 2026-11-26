@@ -77,6 +77,11 @@ namespace AssetStore {
         );
 
         man->registerResource(
+            "boss-indicator-shader",
+            new FragmentShader("shaders/boss_indicator.frag")
+        );
+
+        man->registerResource(
             "worm-body",
             new TextureResource("worm/wormb1.png")
         );
@@ -133,6 +138,20 @@ namespace AssetStore {
         man->registerResource(
             "blahaj",
             new TextureResource("blahaj.png")
+        );
+
+        man->registerResource(
+            "boss-coming-indicator",
+            TextureResource::generate([] {
+                const auto rtex = LoadRenderTexture(450, 32);
+                SetTextureFilter(rtex.texture, TEXTURE_FILTER_POINT);
+                BeginTextureMode(rtex);
+
+                DrawRectangle(0, 0, rtex.texture.width, rtex.texture.height, RED);
+
+                EndTextureMode();
+                return rtex;
+            })
         );
     }
 
@@ -218,6 +237,14 @@ namespace AssetStore {
 
     inline TextureResource* getBlahaj() {
         return *Universe::getResourceManager()->getResource<TextureResource>("blahaj");
+    }
+
+    inline TextureResource* getBossComingIndicator() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("boss-coming-indicator");
+    }
+
+    inline FragmentShader* getBossIndicatorShader() {
+        return *Universe::getResourceManager()->getResource<FragmentShader>("boss-indicator-shader");
     }
 };
 
