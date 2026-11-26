@@ -12,6 +12,7 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "hud/playerHud.h"
+#include "inventory/inventory.h"
 #include "powerups/powerups.h"
 #include "scenes/gameScene.h"
 #include "scenes/scenes.h"
@@ -35,6 +36,9 @@ static void setupBinds() {
         .keyboard = [] {
             return Universe::getVectorInput(KEY_A, KEY_D, KEY_W, KEY_S);
         },
+    });
+    Universe::getInputManager()->bindBoolean("inventory", {
+        .keyboard = [] { return IsKeyPressed(KEY_TAB) || IsKeyPressed(KEY_I); },
     });
 }
 
@@ -77,6 +81,7 @@ int main() {
         HUDSystems::registerAll();
         SceneSystems::registerAll();
         PowerupSystems::registerAll();
+        InventorySystems::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);

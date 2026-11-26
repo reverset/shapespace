@@ -68,6 +68,7 @@ namespace Components {
 
     struct PostMortem {
         bool destroy;
+        std::uint64_t experienceAward = 0;
         std::function<void(Entity)> onDeath = [](Entity){};
     };
 

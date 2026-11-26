@@ -11,6 +11,7 @@
 #include "combat/projectiles/starbullet.h"
 #include "powerups/healthregen.h"
 #include "powerups/powerups.h"
+#include "powerups/resistance.h"
 #include "scenes/defeat.h"
 
 // TODO clean up into a separate compilation unit!
@@ -24,6 +25,7 @@ namespace PlayerSystems {
 
         std::vector<std::unique_ptr<Powerups::Powerup>> powerups;
         powerups.push_back(std::make_unique<PowerupDB::HealthRegeneration>());
+        powerups.push_back(std::make_unique<PowerupDB::Resistance>());
 
         const Entity e = Universe::makeEntity(
             Sprite(res).setScale(0.2f),
@@ -48,7 +50,8 @@ namespace PlayerSystems {
                 });
             } }),
 
-            Components::DamageSound { .sound = AssetStore::getPunchSound() }
+            Components::DamageSound { .sound = AssetStore::getPunchSound() },
+            Powerups::ExperienceTracker{ .experience = 0 }
         );
 
         Powerups::recomputeStats(e);
@@ -57,6 +60,8 @@ namespace PlayerSystems {
     }
 
     static void playerTick(const Entity e, Transform2d& trans, Velocity& vel) {
+        if (Universe::isPaused()) return;
+
         const auto input = Universe::getInputManager();
         vel.velocity = input->testVec2Bind(KeyboardAndMouse, "move") * 100.0f;
 

@@ -8,6 +8,14 @@ namespace PowerupDB {
             return "Health Regeneration";
         }
 
+        [[nodiscard]] std::uint64_t maxLevel() const override {
+            return 40;
+        }
+
+        [[nodiscard]] std::uint64_t levelCost() const override {
+            return 1;
+        }
+
         void contribute(Combat::CombatStats& stats) const override {
             stats.regenPerSec += level * 2;
         }

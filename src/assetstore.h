@@ -105,6 +105,15 @@ namespace AssetStore {
             "punch-medium",
             new SoundResource("kenny/impact-sounds/impactPunch_medium_003.ogg")
         );
+
+        man->registerResource(
+            "inventory-panel",
+            TextureResource::generate([] {
+                const auto rtex = LoadRenderTexture(460, 210);
+                SetTextureFilter(rtex.texture, TEXTURE_FILTER_POINT);
+                return rtex;
+            })
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -169,6 +178,10 @@ namespace AssetStore {
 
     inline SoundResource* getPunchSound() {
         return *Universe::getResourceManager()->getResource<SoundResource>("punch-medium");
+    }
+
+    inline TextureResource* getInventoryPanelTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("inventory-panel");
     }
 };
 

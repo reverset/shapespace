@@ -13,6 +13,7 @@ namespace SceneUtils {
 
     inline void resetWorld() {
         Universe::resetWorld();
+        Universe::setTimeScale(1.0);
         Universe::getCamera()->target = Vec2::zero();
         resetPostProcessShader();
     }

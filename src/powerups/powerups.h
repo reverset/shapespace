@@ -6,7 +6,6 @@
 #include "engine/standardcomponents.h"
 
 namespace Powerups {
-
     struct Powerup {
         virtual ~Powerup() = default;
 
@@ -15,12 +14,29 @@ namespace Powerups {
         void onAddPre(Entity owner);
 
         [[nodiscard]] virtual std::string_view name() const = 0;
+
+        [[nodiscard]] virtual std::uint64_t maxLevel() const {
+            return 0;
+        }
+
+        [[nodiscard]] virtual std::uint64_t levelCost() const {
+            return 0;
+        }
+
         virtual void contribute(Combat::CombatStats&) const {}
 
         virtual void onLevelChanged(Entity owner) {}
         virtual void onAdd(Entity owner) {}
         virtual void onRemove(Entity owner) {}
         virtual void tick(Entity owner, float dt) {}
+
+        [[nodiscard]] bool upgradeAllowed() const {
+            return level < maxLevel();
+        }
+
+        [[nodiscard]] bool isMaxLevel() const {
+            return level >= maxLevel();
+        }
     };
 
     struct PowerupInventory {
@@ -41,6 +57,16 @@ namespace Powerups {
         for (const auto& p : ECSLayer::registry.get<PowerupInventory>(e).powerups) p->contribute(combatStats);
         ECSLayer::registry.emplace_or_replace<Combat::CombatStats>(e, combatStats);
     }
+
+    inline void levelUp(const Entity owner, Powerup& powerup) {
+        powerup.level++;
+        recomputeStats(owner);
+        powerup.onLevelChanged(owner);
+    }
+
+    struct ExperienceTracker {
+        std::uint64_t experience;
+    };
 }
 
 namespace PowerupSystems {

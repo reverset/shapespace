@@ -147,6 +147,11 @@ namespace Universe {
 
     double getGameTime();
     double getTimeScale();
+    void setTimeScale(double scale);
+
+    inline bool isPaused() {
+        return getTimeScale() == 0.0;
+    }
 
     void addCameraShake(float trauma);
 

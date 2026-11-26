@@ -39,6 +39,10 @@ namespace Combat {
                 }
             }
 
+            if (const auto* def = ECSLayer::registry.try_get<CombatStats>(req.target)) {
+                dmg = static_cast<Amount>(std::round(dmg * def->damageTakenMult));
+            }
+
             if (const auto* sound = ECSLayer::registry.try_get<Components::DamageSound>(req.target)) {
                 sound->sound->play();
             }
@@ -51,6 +55,12 @@ namespace Combat {
                     post->onDeath(req.target);
                     if (post->destroy) {
                         Universe::queueDestroy(req.target);
+                    }
+
+                    if (post->experienceAward > 0) {
+                        if (auto* exp = ECSLayer::registry.try_get<Powerups::ExperienceTracker>(req.instigator)) {
+                            exp->experience += post->experienceAward;
+                        }
                     }
                 }
 

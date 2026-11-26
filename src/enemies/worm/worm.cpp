@@ -226,7 +226,7 @@ namespace Enemies {
                     .interval = Duration::ofSeconds(1),
                 }
             },
-            Components::PostMortem{ .destroy = true, .onDeath = [](const auto _) {
+            Components::PostMortem{ .destroy = true, .experienceAward = 10, .onDeath = [](const auto _) {
                 SceneUtils::resetPostProcessShader();
             }},
             Components::DamageSound{ .sound = AssetStore::getHitSound() }

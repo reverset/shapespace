@@ -260,6 +260,10 @@ namespace Universe {
         return timeScale;
     }
 
+    void setTimeScale(const double scale) {
+        timeScale = scale;
+    }
+
     float getScaledDeltaTime() {
         return GetFrameTime() * static_cast<float>(timeScale);
     }
