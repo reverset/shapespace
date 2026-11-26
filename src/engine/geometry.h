@@ -10,6 +10,10 @@ namespace Geometry {
 
         explicit LocalBox(const Vec2& dim, const Vec2 offset = Vec2::zero()) : dimensions(dim), offset(offset) {}
 
+        [[nodiscard]] static LocalBox offByHalf(const Vec2& dim) {
+            return LocalBox(dim, Vec2(-dim.x, -dim.y) * 0.5f);
+        }
+
         [[nodiscard]] bool overlaps(const Vec2 position, const LocalBox& other, const Vec2 otherPosition) const {
             const Vec2 worldPosition = position + offset;
             const Vec2 otherWorldPosition = otherPosition + other.offset;

@@ -82,7 +82,7 @@ add_executable(shapespace
         src/hud/playerHud.h
         src/engine/screenspace.h
         src/combat/events.h
-        src/combat/shake.h
+        src/engine/shake.h
         src/combat/spawners.h
         src/enemies/worm/worm.cpp
         src/enemies/worm/worm.h
@@ -91,6 +91,10 @@ add_executable(shapespace
         src/scenes/defeat.h
         src/scenes/scenes.cpp
         src/scenes/scenes.h
+        src/combat/projectiles/starbullet.cpp
+        src/combat/projectiles/starbullet.h
+        src/scenes/gameScene.cpp
+        src/scenes/gameScene.h
 )
 
 target_include_directories(shapespace PRIVATE src)

@@ -108,6 +108,39 @@ namespace ParticleDB {
         });
         return effect;
     }
+
+    inline const P::EffectRef& starSparks() {
+        static const auto effect = P::make({
+            .count = 60,
+            .duration = Duration::ofSeconds(0.5),
+            .emission = P::explosiveness(0.0f),
+            .position = P::Fn::disc(2.0f),
+            .velocity = P::Fn::cone(PI / 10.0f, 60.0f, 120.0f),
+            .lifetime = P::Fn::range(0.15f, 0.35f),
+            .size = P::Fn::overLife(5.0f, 1.0f),
+            .color = P::Fn::gradient({WHITE, SKYBLUE, PINK, Fade(RED, 0.0f)}),
+            .blend = BLEND_ADDITIVE,
+            .layer = P::Layer::BelowSprites,
+        });
+        return effect;
+    }
+
+    inline const P::EffectRef& ghost(TextureResource* res, const Color tint, const float size) {
+        static const auto effect = P::make({
+            .count = 4,
+            .duration = Duration::ofSeconds(0.05),
+            .emission = P::explosiveness(0.0f),
+            .position = P::Fn::disc(2.0f),
+            .velocity = P::Fn::cone(PI / 10.0f, 60.0f, 120.0f),
+            .lifetime = P::Fn::range(0.1f, 0.11),
+            .size = size,
+            .color = P::Fn::gradient({Fade(tint, 0.7), Fade(tint, 0.5), Fade(tint, 0.1)}),
+            .texture = res,
+            .blend = BLEND_ADDITIVE,
+            .layer = P::Layer::BelowSprites,
+        });
+        return effect;
+    }
 }
 
 #endif //SHAPESPACE_PARTICLEPRESETS_H

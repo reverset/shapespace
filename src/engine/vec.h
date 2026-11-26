@@ -115,6 +115,10 @@ struct Vec2 {
         return dx*dx + dy*dy;
     }
 
+    [[nodiscard]] constexpr float distance(const Vec2& other) const {
+        return std::sqrt(distanceSquared(other));
+    }
+
 
     [[nodiscard]] constexpr bool isNan() const {
         return std::isnan(x) || std::isnan(y);

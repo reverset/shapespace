@@ -12,9 +12,10 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "hud/playerHud.h"
+#include "scenes/gameScene.h"
 #include "scenes/scenes.h"
 
-constexpr bool SHOW_HIT_OUTLINES = false;
+constexpr bool SHOW_HIT_OUTLINES = true;
 
 static void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -84,16 +85,18 @@ int main() {
         Universe::onUpdate
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
 
-        PlayerSystems::make(Vec2::zero());
+        Scenes::gameScene();
+
+        // PlayerSystems::make(Vec2::zero());
 
         // Enemies::basicEnemy(Vec2(200, 0), 100);
         // Enemies::eel(Vec2(100, 100), 100);
 
-        StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
+        // StandardEntityPresets::makeBackground(AssetStore::getGalaxyBackgroundTexture(), 1.0f);
 
 
-        Enemies::worm(Vec2(0, -200), 1);
-        Combat::standardSpawner(30);
+        // Enemies::worm(Vec2(0, -200), 1);
+        // Combat::standardSpawner(30);
 
     }, [] {});
 

@@ -1,10 +1,8 @@
 #include "playerHud.h"
 
-#include <oneapi/tbb/detail/_utils.h>
-
 #include "components.h"
 #include "combat/events.h"
-#include "combat/shake.h"
+#include "../engine/shake.h"
 #include "engine/screenspace.h"
 
 namespace HUD {
@@ -12,7 +10,7 @@ namespace HUD {
 
 namespace HUDSystems {
     namespace {
-        Combat::Shake heartShake{ .decayPerSecond = 2.0f };
+        Universe::Shake heartShake{ .decayPerSecond = 2.0f };
     }
 
     void updateHealthOverlay(const entt::view<With<Player, const Components::Health>>& view) {
@@ -101,6 +99,7 @@ namespace HUDSystems {
             if (!ECSLayer::registry.all_of<Player>(req.target)) return;
 
             heartShake.add(0.8f);
-        });
+            Universe::addCameraShake(1);
+        }, true);
     }
 }

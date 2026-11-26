@@ -46,6 +46,7 @@ private:
         ListenerId id;
         Listener callback;
         bool active = true;
+        bool persistent = false;
     };
 
     struct State : Events::ListenerStorage {
@@ -53,8 +54,11 @@ private:
         ListenerId nextId = 1;
 
         void clearListeners() override {
-            for (const auto& entry : listeners) entry->active = false;
-            listeners.clear();
+            std::erase_if(listeners, [](const auto& entry) {
+                if (entry->persistent) return false;
+                entry->active = false;
+                return true;
+            });
         }
     };
 
@@ -76,9 +80,9 @@ public:
         }
     }
 
-    ListenerId listen(Listener listener) {
+    ListenerId listen(Listener listener, const bool persistent = false) {
         const auto id = state->nextId++;
-        state->listeners.push_back(std::make_shared<Entry>(Entry{id, std::move(listener)}));
+        state->listeners.push_back(std::make_shared<Entry>(Entry{id, std::move(listener), true, persistent}));
         return id;
     }
 
@@ -112,8 +116,8 @@ public:
         getEventStorage().propagate(*static_cast<T*>(this));
     }
 
-    static ListenerId listen(const std::function<void(T&)>& listener) {
-        return T::getEventStoreStatically().listen(listener);
+    static ListenerId listen(const std::function<void(T&)>& listener, const bool persistent = false) {
+        return T::getEventStoreStatically().listen(listener, persistent);
     }
 
     static bool unlisten(const ListenerId id) {

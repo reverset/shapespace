@@ -5,7 +5,7 @@
 
 #include "engine/vec.h"
 
-namespace Combat {
+namespace Universe {
     struct Shake {
         float trauma = 0.0f;
         float decayPerSecond = 0.2;

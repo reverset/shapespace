@@ -148,6 +148,8 @@ namespace Universe {
     double getGameTime();
     double getTimeScale();
 
+    void addCameraShake(float trauma);
+
     inline double getTime() {
         return GetTime();
     }
@@ -202,6 +204,59 @@ struct Timestamp {
 
     constexpr bool operator==(const Timestamp& other) const {
         return GameUtil::isApprox(moment, other.moment);
+    }
+};
+
+class GameTimer {
+    std::function<double()> timeFunc;
+    Duration triggerThreshold;
+    double startTime = -1;
+
+public:
+    static GameTimer ofAppTime(const Duration triggerThreshold, const bool autoStart = true) {
+        return GameTimer(GetTime, triggerThreshold, autoStart);
+    }
+
+    static GameTimer ofGameTime(const Duration triggerThreshold, const bool autoStart = true) {
+        return GameTimer(Universe::getGameTime, triggerThreshold, autoStart);
+    }
+
+    explicit GameTimer(const std::function<float()> &timeSupplier, const Duration triggerThreshold, const bool autoStart = true) {
+        timeFunc = timeSupplier;
+        this->triggerThreshold = triggerThreshold;
+        if (autoStart) reset();
+    }
+
+    void reset() {
+        startTime = timeFunc();
+    }
+
+    void resetWithDuration(const Duration duration) {
+        this->triggerThreshold = duration;
+        reset();
+    }
+
+    void stop() {
+        startTime = -1;
+    }
+
+    [[nodiscard]] double getElapsed() const {
+        return timeFunc() - startTime;
+    }
+
+    [[nodiscard]] bool hasElapsed() const {
+        if (!isRunning()) return false;
+        return triggerThreshold.toSeconds() < getElapsed();
+    }
+
+    bool hasElapsedAdvance() {
+        const bool el = hasElapsed();
+        if (el) reset();
+        return el;
+    }
+
+    [[nodiscard]] bool isRunning() const {
+        return startTime >= 0;
     }
 };
 

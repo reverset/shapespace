@@ -100,6 +100,12 @@ namespace GameUtil {
         return std::abs(lhs - rhs) < epsilon;
     }
 
+    template <std::floating_point T>
+    [[nodiscard]] constexpr T scaledExponential(const T x, const T k) {
+        if (k == 0.0f) return 0.0f;
+        return (std::pow(std::numbers::e, k*x) - 1) /  (std::pow(std::numbers::e, k) - 1);
+    }
+
     [[nodiscard]] inline Rectangle centeredRect(const float x, const float y, const float w, const float h) {
         return {
             x - w*0.5f,

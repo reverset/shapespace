@@ -11,7 +11,7 @@ namespace Enemies {
         Universe::onUpdate
             .registerSystem<BasicEnemy, const Transform2d, Velocity, Components::Health>(processBasicEnemy)
             .registerSystem<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine, Components::HurtRegions, Components::DamageSource>(processEel)
-            .registerSystem<Worm, Transform2d, Components::Health, Components::HurtRegions>(processWorm);
+            .registerSystem<Worm, Transform2d, Components::Health, Components::HurtRegions, Components::DamageSource>(processWorm);
 
         Universe::onRender2d
             .registerSystem<Worm, Transform2d>(drawWorm);

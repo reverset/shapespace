@@ -9,6 +9,7 @@
 #include "ecslayer.h"
 #include "event.h"
 #include "particles.h"
+#include "shake.h"
 
 namespace Universe {
     static std::deque<std::function<void()>> deferredActions;
@@ -46,6 +47,8 @@ namespace Universe {
     double gameTime = 0.0;
     double timeScale = 1.0;
     ResourceManager* resourceManager;
+
+    static Shake cameraShake = { .decayPerSecond = 1 };
 
     Input *getInputManager() {
         return &input;
@@ -119,7 +122,12 @@ namespace Universe {
         BeginTextureMode(worldTexture);
 
         ClearBackground(DARKGRAY);
+
+        const auto shakeOffset = cameraShake.offset(6);
+        const auto originalCameraTarget= Vec2(camera.target);
+        camera.target = originalCameraTarget + Vec2(shakeOffset);
         BeginMode2D(camera);
+        camera.target = originalCameraTarget;
 
         onEarlyRender2d.tick(); // more of a temporary solution.
         onRender2d.tick();
@@ -176,6 +184,8 @@ namespace Universe {
         onLateUpdate.tick();
 
         onIrregularUpdate.tick(getGameTime());
+
+        cameraShake.update(getScaledDeltaTime());
     }
 
     static void deInit(const std::function<void()>& stop) {
@@ -254,6 +264,10 @@ namespace Universe {
 
     double getGameTime() {
         return gameTime;
+    }
+
+    void addCameraShake(const float trauma) {
+        cameraShake.add(trauma);
     }
 
     ResourceManager* getResourceManager() {

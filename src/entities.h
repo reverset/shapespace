@@ -16,6 +16,9 @@ namespace EntityDB {
     inline Entity bullet(const Combat::DamageEffect& damage, const Vec2 position, const Vec2 velocity, Color tint = WHITE, const Duration lifetime = Duration::ofSeconds(3)) {
         const auto res = AssetStore::getBulletTexture();
 
+        auto emitter = Particles::Emitter{ .effect = ParticleDB::ghost(res, tint, res->getDimensions().x * 0.4f) };
+        emitter.rotation = velocity.toAngle() + PI;
+
         return Universe::makeEntity(
             Sprite(res, tint).setScale(0.4f),
             RenderLayer(0),
@@ -27,6 +30,9 @@ namespace EntityDB {
                 .volumes = {Geometry::LocalBox(Vec2::square(10), Vec2::square(-5))},
                 .hitParticles = ParticleDB::bigSparks(),
             },
+            Particles::Emitters{ .emitters = {
+                std::move(emitter)
+            } },
             Components::DestroyOnHit{}
         );
     }

@@ -8,6 +8,7 @@
 #include "particlePresets.h"
 #include "combat/components.h"
 #include "combat/types.h"
+#include "combat/projectiles/starbullet.h"
 #include "scenes/defeat.h"
 
 // TODO clean up into a separate compilation unit!
@@ -57,6 +58,15 @@ namespace PlayerSystems {
                 EntityDB::bullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e),
                     pos, bulletVel, SKYBLUE
                 );
+            });
+        }
+
+        if (IsMouseButtonPressed(1)) {
+            Universe::defer([pos = trans.position, e, mousePos] {
+
+                const auto bulletVel = pos.directionTo(mousePos, 400);
+
+                EntityDB::starbullet(Combat::DamageEffect(10, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, e), pos, bulletVel);
             });
         }
 

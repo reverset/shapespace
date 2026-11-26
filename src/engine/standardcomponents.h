@@ -387,7 +387,7 @@ namespace RenderingSystems {
     }
 
     // adapted from raylib example: https://www.raylib.com/examples/textures/loader.html?name=textures_textured_curve
-    inline void drawCurvedSprite(const Sprite& sprite, const Transform2d& trans, const BezierSpine spine) {
+    inline void drawCurvedSprite(const Sprite& sprite, const Transform2d& trans, const BezierSpine& spine) {
         const auto texture = sprite.texture->getTexture();
         if (!texture || !IsTextureValid(*texture)) throw std::runtime_error("attempt to render unloaded resource");
 

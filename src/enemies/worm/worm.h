@@ -8,6 +8,12 @@
 #include "engine/vec.h"
 
 namespace Enemies {
+    enum class WormState {
+        Far,
+        Wandering,
+        Squeezing,
+    };
+
     struct WormSegment {
         Vec2 position;
         float angle = 0.0f;
@@ -25,6 +31,14 @@ namespace Enemies {
         TextureResource* wormPupilTex;
 
         Vec2 target = Vec2::zero();
+        WormState state = WormState::Far;
+
+        Timestamp lastStateSwitch = Timestamp::now();
+
+        GameTimer farStateDuration = GameTimer::ofGameTime(Duration::ofSeconds(5));
+        GameTimer shootTimer = GameTimer::ofGameTime(Duration::ofSeconds(5));
+        GameTimer starRainTimer = GameTimer::ofGameTime(Duration::ofSeconds(0.5));
+        GameTimer starRainStateDuration = GameTimer::ofGameTime(Duration::ofSeconds(15));
 
         explicit Worm(
             const Vec2 startingPos,
@@ -46,7 +60,7 @@ namespace Enemies {
         }
     };
 
-    void processWorm(const entt::view<With<Worm, Transform2d, Components::Health, Components::HurtRegions>>&);
+    void processWorm(const entt::view<With<Worm, Transform2d, Components::Health, Components::HurtRegions, Components::DamageSource>>&);
     void drawWorm(const entt::view<With<Worm, Transform2d>>&);
 
     Entity worm(Vec2 position, std::uint32_t health);
