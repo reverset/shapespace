@@ -95,6 +95,16 @@ namespace AssetStore {
             "star",
             new TextureResource("star.png")
         );
+
+        man->registerResource(
+            "hit",
+            new SoundResource("kenny/impact-sounds/footstep_concrete_004.ogg")
+        );
+
+        man->registerResource(
+            "punch-medium",
+            new SoundResource("kenny/impact-sounds/impactPunch_medium_003.ogg")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -151,6 +161,14 @@ namespace AssetStore {
 
     inline TextureResource* getStarTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("star");
+    }
+
+    inline SoundResource* getHitSound() {
+        return *Universe::getResourceManager()->getResource<SoundResource>("hit");
+    }
+
+    inline SoundResource* getPunchSound() {
+        return *Universe::getResourceManager()->getResource<SoundResource>("punch-medium");
     }
 };
 

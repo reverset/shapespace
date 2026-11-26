@@ -201,6 +201,7 @@ namespace Universe {
 
         UnloadRenderTexture(worldTexture);
         UnloadRenderTexture(screenTexture);
+        CloseAudioDevice();
         CloseWindow();
     }
 
@@ -237,6 +238,7 @@ namespace Universe {
         SetConfigFlags(FLAG_WINDOW_ALWAYS_RUN | FLAG_WINDOW_RESIZABLE);
 
         InitWindow(width, height, title);
+        InitAudioDevice();
 
         worldTexture = LoadRenderTexture(renderWidth, renderHeight);
         SetTextureFilter(worldTexture.texture, TEXTURE_FILTER_BILINEAR);

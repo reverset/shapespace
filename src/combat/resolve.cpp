@@ -5,6 +5,7 @@
 #include "events.h"
 #include "popupText.h"
 #include "spawners.h"
+#include "stats.h"
 #include "engine/universe.h"
 
 namespace Combat {
@@ -31,7 +32,18 @@ namespace Combat {
             }
 
             // hit!
-            targetHealth->applyDamage(req.info.damage);
+            auto dmg = req.info.damage;
+            if (Universe::isValid(req.instigator)) {
+                if (const auto* atk = ECSLayer::registry.try_get<CombatStats>(req.instigator)) {
+                    dmg = static_cast<Amount>(std::round(dmg * atk->damageMult));
+                }
+            }
+
+            if (const auto* sound = ECSLayer::registry.try_get<Components::DamageSound>(req.target)) {
+                sound->sound->play();
+            }
+
+            targetHealth->applyDamage(dmg); // TODO update request with updated damage so return result is accurate
 
             bool fatal = false;
             if (targetHealth->isDead()) {
@@ -54,7 +66,7 @@ namespace Combat {
                 }
 
                 // damage indicator
-                Universe::defer([damage = req.info.damage, position = sourceTrans->position] {
+                Universe::defer([damage = dmg, position = sourceTrans->position] {
                     const std::string bangs(RandomGen::random(0, 2), '!');
 
                     EntityDB::popupText(
@@ -135,5 +147,8 @@ namespace CombatSystems {
 
         Universe::onUpdate
             .registerSystem<Combat::StandardSpawner>(processStandardSpawner);
+
+        Universe::onUpdate
+            .registerSystem<Combat::CombatStats, Components::Health>(processCombatStats);
     }
 }

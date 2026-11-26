@@ -8,6 +8,8 @@
 #include <utility>
 #include <stdexcept>
 
+#include "assert.h"
+#include "audio.h"
 #include "Files.h"
 #include "logging.h"
 #include "raylib.h"
@@ -49,6 +51,80 @@ public:
 private:
     virtual void doLoad() = 0;
     virtual void doUnload() = 0;
+};
+
+class SoundResource : public Resource {
+    std::optional<Sound> sound = std::nullopt;
+    std::vector<Sound> aliases{};
+
+    static constexpr std::size_t MAX_ALIASES = 40;
+
+    void clearDoneAliases() {
+        std::erase_if(aliases, [](const Sound& alias) {
+            const bool playing = !IsSoundPlaying(alias);
+            if (!playing) {
+                UnloadSoundAlias(alias);
+            }
+            return !playing;
+        });
+    }
+
+    [[nodiscard]] Sound getAlias() {
+        ASSERT(isLoaded(), "getAlias called without sound having been loaded");
+        if (aliases.size() >= MAX_ALIASES) return *sound;
+        const Sound alias = LoadSoundAlias(*sound);
+        aliases.push_back(alias);
+
+        return alias;
+    }
+
+public:
+    explicit SoundResource(const std::string &path)
+        : Resource(path) {
+    }
+
+    bool isLoaded() override {
+        return sound.has_value() && IsSoundValid(*sound);
+    }
+
+    void doLoad() override {
+        getLogger().log("Loading sound. path={}", path.c_str());
+        sound = LoadSound(path.c_str());
+        if (!IsSoundValid(*sound)) {
+            getLogger().logWarn("Sound not found! path={}", path.c_str());
+            sound = std::nullopt;
+        }
+    }
+
+    void doUnload() override {
+        if (sound.has_value()) {
+            UnloadSound(*sound);
+            sound = std::nullopt;
+        }
+
+        for (const auto alias : aliases) {
+            StopSound(alias);
+            UnloadSoundAlias(alias);
+        }
+        aliases.clear();
+    }
+
+    [[nodiscard]] Sound* getSound() {
+        if (sound.has_value()) return &*sound;
+        return nullptr;
+    }
+
+    void play() {
+        if (!isLoaded()) {
+            Logging::logError("failed to play sound. path={}", path.c_str());
+            return;
+        }
+        clearDoneAliases();
+
+        const Sound alias = getAlias();
+        SetSoundVolume(alias, Audio::audioConfig.volume);
+        PlaySound(alias);
+    }
 };
 
 class TextureResource : public Resource {

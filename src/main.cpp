@@ -12,10 +12,11 @@
 #include "enemies/enemies.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "hud/playerHud.h"
+#include "powerups/powerups.h"
 #include "scenes/gameScene.h"
 #include "scenes/scenes.h"
 
-constexpr bool SHOW_HIT_OUTLINES = true;
+constexpr bool SHOW_HIT_OUTLINES = false;
 
 static void setupBinds() {
     // Universe::getInputManager()->bindBoolean("left", {
@@ -75,6 +76,7 @@ int main() {
         Particles::registerAll();
         HUDSystems::registerAll();
         SceneSystems::registerAll();
+        PowerupSystems::registerAll();
 
 #ifndef NDEBUG
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);

@@ -15,6 +15,12 @@ namespace Components {
         if (health == 0) alive = false;
     }
 
+    void Health::applyHealing(const uint32_t healing) {
+        if (!alive) return;
+
+        health = std::min(health + healing, maxHealth);
+    }
+
     bool DamageSource::hasReachedHitLimit() const {
         return policy.maxHits && totalHits >= *policy.maxHits;
     }

@@ -6,6 +6,7 @@
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "hud/components.h"
+#include "scenes/scenes.h"
 
 namespace Enemies {
     namespace {
@@ -201,7 +202,7 @@ namespace Enemies {
     Entity worm(const Vec2 position, const std::uint32_t health) {
         // TODO use health param
 
-        constexpr std::size_t segments = 15;
+        constexpr std::size_t segments = 25;
 
         Components::HurtRegions hurt{ .layer = Combat::DamageLayer::Enemy };
         hurt.regions.resize(segments+1, { .box = Geometry::LocalBox(Vec2::zero()) });
@@ -225,7 +226,10 @@ namespace Enemies {
                     .interval = Duration::ofSeconds(1),
                 }
             },
-            Components::PostMortem{ .destroy = true }
+            Components::PostMortem{ .destroy = true, .onDeath = [](const auto _) {
+                SceneUtils::resetPostProcessShader();
+            }},
+            Components::DamageSound{ .sound = AssetStore::getHitSound() }
         );
     }
 }

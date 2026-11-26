@@ -9,6 +9,8 @@
 #include "combat/components.h"
 #include "combat/types.h"
 #include "combat/projectiles/starbullet.h"
+#include "powerups/healthregen.h"
+#include "powerups/powerups.h"
 #include "scenes/defeat.h"
 
 // TODO clean up into a separate compilation unit!
@@ -20,11 +22,15 @@ namespace PlayerSystems {
         const auto res = AssetStore::getShip9Texture();
         constexpr Vec2 hitboxSize = Vec2::square(20.0f);
 
-        return Universe::makeEntity(
+        std::vector<std::unique_ptr<Powerups::Powerup>> powerups;
+        powerups.push_back(std::make_unique<PowerupDB::HealthRegeneration>());
+
+        const Entity e = Universe::makeEntity(
             Sprite(res).setScale(0.2f),
             RenderLayer(1),
             Transform2d(position),
             Velocity(),
+            Powerups::PowerupInventory(std::move(powerups)),
 
             Player{},
             Components::Health(100),
@@ -40,8 +46,14 @@ namespace PlayerSystems {
                 Universe::defer([] {
                     Scenes::defeat();
                 });
-            } })
+            } }),
+
+            Components::DamageSound { .sound = AssetStore::getPunchSound() }
         );
+
+        Powerups::recomputeStats(e);
+
+        return e;
     }
 
     static void playerTick(const Entity e, Transform2d& trans, Velocity& vel) {

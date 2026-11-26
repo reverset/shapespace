@@ -95,6 +95,15 @@ add_executable(shapespace
         src/combat/projectiles/starbullet.h
         src/scenes/gameScene.cpp
         src/scenes/gameScene.h
+        src/powerups/powerups.cpp
+        src/powerups/powerups.h
+        src/combat/stats.h
+        src/powerups/healthregen.h
+        src/powerups/healthregen.cpp
+        src/combat/stats.cpp
+        src/engine/audio.h
+        src/inventory/inventory.cpp
+        src/inventory/inventory.h
 )
 
 target_include_directories(shapespace PRIVATE src)

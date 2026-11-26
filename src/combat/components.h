@@ -23,6 +23,10 @@ namespace Components {
             return *this;
         }
 
+        [[nodiscard]] bool isMaxHealth() const {
+            return health == maxHealth;
+        }
+
         [[nodiscard]] uint32_t getCurrentHealth() const {
             return health;
         }
@@ -51,7 +55,15 @@ namespace Components {
             return impervious;
         }
 
+        void revive() {
+            if (isDead()) return;
+
+            health = maxHealth;
+            alive = true;
+        }
+
         void applyDamage(uint32_t damage);
+        void applyHealing(uint32_t healing);
     };
 
     struct PostMortem {
@@ -86,6 +98,10 @@ namespace Components {
     };
 
     struct DestroyOnHit {};
+
+    struct DamageSound {
+        SoundResource* sound;
+    };
 }
 
 #endif //SHAPESPACE_COMBAT_COMPONENTS_H

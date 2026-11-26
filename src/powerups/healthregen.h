@@ -1,0 +1,17 @@
+#ifndef SHAPESPACE_HEALTHREGEN_H
+#define SHAPESPACE_HEALTHREGEN_H
+#include "powerups.h"
+
+namespace PowerupDB {
+    struct HealthRegeneration : Powerups::Powerup {
+        [[nodiscard]] std::string_view name() const override {
+            return "Health Regeneration";
+        }
+
+        void contribute(Combat::CombatStats& stats) const override {
+            stats.regenPerSec += level * 2;
+        }
+    };
+}
+
+#endif //SHAPESPACE_HEALTHREGEN_H
