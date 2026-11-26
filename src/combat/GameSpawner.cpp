@@ -17,7 +17,7 @@ namespace {
             if (!Universe::isValid(entity)) return;
 
             const auto makeEntity = boss ? RandomGen::pick(bosses) : RandomGen::pick(choices);
-            const auto position = boss ? p_pos + Vec2(0, 700) : p_pos + Vec2::randomDirection(SPAWN_RADIUS);
+            const auto position = boss ? p_pos + Vec2(0, -400) : p_pos + Vec2::randomDirection(SPAWN_RADIUS);
 
             const auto e = makeEntity(position, 1);
 
