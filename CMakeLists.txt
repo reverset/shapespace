@@ -114,6 +114,9 @@ add_executable(shapespace
         src/powerups/blahaj.cpp
         src/powerups/blahaj.h
         src/player.cpp
+        src/powerups/squiggy.cpp
+        src/powerups/squiggy.h
+        src/enemies/enemies.cpp
 )
 
 target_include_directories(shapespace PRIVATE src)

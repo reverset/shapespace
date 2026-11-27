@@ -4,6 +4,7 @@
 #include "powerups/blahaj.h"
 #include "powerups/healthregen.h"
 #include "powerups/resistance.h"
+#include "powerups/squiggy.h"
 #include "powerups/strength.h"
 #include "scenes/defeat.h"
 
@@ -17,10 +18,11 @@ namespace PlayerSystems {
         powerups.push_back(std::make_unique<PowerupDB::Resistance>());
         powerups.push_back(std::make_unique<PowerupDB::Strength>());
         powerups.push_back(std::make_unique<PowerupDB::BlahajPowerup>());
+        powerups.push_back(std::make_unique<PowerupDB::SquiggyPowerup>());
 
         const Entity e = Universe::makeEntity(
             Sprite(res).setScale(0.2f),
-            RenderLayer(1),
+            RenderLayer(30),
             Transform2d(position),
             Velocity(),
             Powerups::PowerupInventory(std::move(powerups)),

@@ -164,6 +164,11 @@ namespace AssetStore {
                 return rtex;
             })
         );
+
+        man->registerResource(
+            "squiggy",
+            new TextureResource("squiggy.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -264,6 +269,10 @@ namespace AssetStore {
 
     inline FragmentShader* getBossIndicatorShader() {
         return *Universe::getResourceManager()->getResource<FragmentShader>("boss-indicator-shader");
+    }
+
+    inline TextureResource* getSquiggy() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("squiggy");
     }
 };
 

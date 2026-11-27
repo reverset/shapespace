@@ -9,15 +9,15 @@ namespace PowerupDB {
         }
 
         [[nodiscard]] std::uint64_t maxLevel() const override {
-            return 40;
+            return 1;
         }
 
         [[nodiscard]] std::uint64_t levelCost() const override {
-            return 5;
+            return 0;
         }
 
-        void onAdd(Entity owner) override;
         void onLevelChanged(Entity owner) override;
+        void onAdd(Entity owner) override;
     private:
         Entity blahaj = entt::null;
     };

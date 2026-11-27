@@ -17,7 +17,7 @@ namespace EntityDB {
         const auto res = AssetStore::getBulletTexture();
 
         auto emitter = Particles::Emitter{ .effect = ParticleDB::ghost(res, tint, res->getDimensions().x * 0.4f) };
-        emitter.rotation = velocity.toAngle() + PI;
+        emitter.rotation = PI;
 
         return Universe::makeEntity(
             Sprite(res, tint).setScale(0.4f),

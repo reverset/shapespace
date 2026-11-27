@@ -1,6 +1,5 @@
 #include "blahaj.h"
 
-#include <limits>
 #include <optional>
 
 #include "assetstore.h"
@@ -30,20 +29,13 @@ namespace {
     }
 
     void attackNearest(const Vec2 pos, const Blahaj::Blahaj& blahaj) {
-        std::optional<Vec2> closestPos = std::nullopt;
-        float closestDistSq = std::numeric_limits<float>::max();
+        auto enemy = Enemies::findClosestEnemy(pos);
 
-        for (const auto [_, _1, enemyTrans] : ECSLayer::registry.view<const Enemies::EnemyMarker, const Transform2d>().each()) {
-            const float distSq = enemyTrans.position.distanceSquared(pos);
-            if (distSq < closestDistSq) {
-                closestDistSq = distSq;
-                closestPos = enemyTrans.position;
-            }
-        }
+        if (enemy.has_value()) {
+            auto [_, closestPos] = *enemy;
 
-        if (closestPos.has_value()) {
-            if (closestDistSq < ATTACK_DIST_SQ) {
-                const auto dir = pos.directionTo(*closestPos, 800);
+            if (pos.distanceSquared(closestPos) < ATTACK_DIST_SQ) {
+                const auto dir = pos.directionTo(closestPos, 800);
                 Universe::defer([pos, owner = blahaj.owner, dir, level = blahaj.level] {
                     // TODO
                     EntityDB::bullet(Combat::DamageEffect(

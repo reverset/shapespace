@@ -152,6 +152,13 @@ namespace GameUtil {
         if (rhs > lhs) return 0;
         return lhs - rhs;
     }
+
+    template <std::integral T = int, std::floating_point U = float>
+    [[nodiscard]] U angleSpread(T count, U spread, T i) {
+        return count > 1
+            ? (static_cast<U>(i) - static_cast<U>(count - 1) / 2.0) * (spread / static_cast<U>(count - 1))
+            : 0.0;
+    }
 }
 
 #endif //GAME_UTIL_H
