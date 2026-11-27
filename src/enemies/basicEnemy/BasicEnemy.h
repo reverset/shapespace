@@ -33,7 +33,7 @@ namespace Enemies {
                 .layer = Combat::DamageLayer::Enemy,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
-            Components::Health(20 * healthCoeff),
+            Components::Health(20 * std::pow(healthCoeff, 1.2)),
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward, .onDeath = [](const Entity e) {
                 const auto& trans = ECSLayer::registry.get<const Transform2d>(e);
 

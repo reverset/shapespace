@@ -100,7 +100,7 @@ namespace Enemies {
             sprite,
             RenderLayer(0),
             std::move(hurt),
-            Components::Health(40 * healthCoeff), spine,
+            Components::Health(40 * std::pow(healthCoeff, 1.2)), spine,
             eel,
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward },
 

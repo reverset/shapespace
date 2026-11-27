@@ -32,6 +32,7 @@ namespace Enemies {
         TextureResource* wormFaceTex;
         TextureResource* wormPupilTex;
         TextureResource* wormPupilDeadTex;
+        TextureResource* wormTailTex;
 
         Vec2 target = Vec2::zero();
         WormState state = WormState::Far;
@@ -55,8 +56,9 @@ namespace Enemies {
             TextureResource* wormBodyTex,
             TextureResource* wormFaceTex,
             TextureResource* wormPupilTex,
-            TextureResource* wormPupilDeadTex
-        ) : scale(scale), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex), wormPupilDeadTex(wormPupilDeadTex) {
+            TextureResource* wormPupilDeadTex,
+            TextureResource* wormTailTex
+        ) : scale(scale), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex), wormPupilDeadTex(wormPupilDeadTex), wormTailTex(wormTailTex) {
             for (std::uint32_t i = 0; i < segmentCount; i++) {
                 segments.push_back(WormSegment{
                     .position = startingPos - Vec2((i+1) * 30, 0)

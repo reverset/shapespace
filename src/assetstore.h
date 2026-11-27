@@ -36,6 +36,11 @@ namespace AssetStore {
         );
 
         man->registerResource(
+            "jetbrains-mono-bold-italic",
+            new TextFont("fonts/jetbrainsmono/fonts/ttf/JetBrainsMono-BoldItalic.ttf")
+        );
+
+        man->registerResource(
             "ship9",
             new TextureResource("kenny/space-shooter-extension/PNG/Sprites/Ships/spaceShips_009.png")
         );
@@ -100,6 +105,12 @@ namespace AssetStore {
             "worm-pupil-dead",
             new TextureResource("worm/wormP2.png")
         );
+
+        man->registerResource(
+            "worm-tail",
+            new TextureResource("worm/wormT1.png")
+        );
+
 
         man->registerResource(
             "star",
@@ -171,6 +182,10 @@ namespace AssetStore {
         return *Universe::getResourceManager()->getResource<TextFont>("jetbrains-mono-regular");
     }
 
+    inline TextFont* getJetbrainsMonoBoldItalic() {
+        return *Universe::getResourceManager()->getResource<TextFont>("jetbrains-mono-bold-italic");
+    }
+
     inline TextureResource* getShip9Texture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("ship9");
     }
@@ -209,6 +224,10 @@ namespace AssetStore {
 
     inline TextureResource* getWormPupilDeadTexture() {
         return *Universe::getResourceManager()->getResource<TextureResource>("worm-pupil-dead");
+    }
+
+    inline TextureResource* getWormTailTexture() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("worm-tail");
     }
 
     inline TextureResource* getStarTexture() {

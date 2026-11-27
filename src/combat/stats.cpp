@@ -9,12 +9,13 @@ namespace CombatSystems {
         for (auto [entity, stats, health] : view.each()) {
             if (stats.healTimer.hasElapsedAdvance()) {
                 if (!health.isMaxHealth()) {
-                    health.applyHealing(std::round(stats.regenPerSec));
+                    const auto healed = static_cast<std::uint64_t>(std::round(stats.regenPerSec));
+                    health.applyHealing(healed);
 
                     if (const auto* trans = ECSLayer::registry.try_get<Transform2d>(entity)) {
-                        Universe::defer([healing = stats.regenPerSec, pos = trans->position] {
+                        Universe::defer([healed, pos = trans->position] {
                             EntityDB::popupText(
-                                std::format("+{}", healing),
+                                std::format("+{}", healed),
                                 FontConfig(AssetStore::getJetbrainsMonoRegular(), 16, 1, true),
                                 pos,
                                 GREEN,

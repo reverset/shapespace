@@ -1,4 +1,4 @@
-z#ifndef SHAPESPACE_RESISTANCE_H
+#ifndef SHAPESPACE_RESISTANCE_H
 #define SHAPESPACE_RESISTANCE_H
 #include "powerups.h"
 

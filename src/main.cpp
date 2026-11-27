@@ -76,7 +76,7 @@ static void drawCombatBoxOutlines() {
 
 int main() {
 
-    Universe::init(640, 360, "Shape Space", [&] {
+    Universe::init(1280, 720, "Shape Space", [&] {
         setupBinds();
         AssetStore::init();
         Universe::setPostProcessShader(AssetStore::getPostProcessShader());

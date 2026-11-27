@@ -229,11 +229,15 @@ namespace Enemies {
             const auto wormFace = worm.wormFaceTex;
             const auto wormPupil = worm.wormPupilTex;
             const auto wormPupilDead = worm.wormPupilDeadTex;
+            const auto wormTail = worm.wormTailTex;
 
-            for (std::int32_t i = worm.segments.size() - 1; i >= 0; i--) {
+            const auto lastSegmentIndex = static_cast<std::int32_t>(worm.segments.size() - 1);
+            for (std::int32_t i = lastSegmentIndex; i >= 0; i--) {
                 const auto segment = worm.segments.at(i);
 
-                wormBody->render(segment.position, segment.angle, worm.scale, WHITE);
+                const auto tex = i == lastSegmentIndex ? wormTail : wormBody;
+
+                tex->render(segment.position, segment.angle, worm.scale, WHITE);
             }
 
             wormFace->render(trans.position, worm.headAngle, worm.scale, WHITE);
@@ -255,9 +259,9 @@ namespace Enemies {
         hitRegions.resize(segments+1, { Geometry::LocalBox(Vec2::zero()) });
 
         return Universe::makeEntity(
-            Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture()),
+            Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture(), AssetStore::getWormTailTexture()),
             Transform2d(position),
-            Components::Health(1000 * healthCoeff),
+            Components::Health(1000 * std::pow(healthCoeff, 1.2)),
             HUD::BossBar{ .name = "The Worm", .font = FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true) },
             hurt,
             Components::DamageSource{
@@ -268,7 +272,7 @@ namespace Enemies {
                     .interval = Duration::ofSeconds(1),
                 }
             },
-            Components::PostMortem{ .destroy = false, .experienceAward = 10, .onDeath = [](const auto entity) {
+            Components::PostMortem{ .destroy = false, .experienceAward = 5, .onDeath = [](const auto entity) {
                 if (auto* worm = ECSLayer::registry.try_get<Worm>(entity)) {
                     switchState(*worm, WormState::Dying);
                 }

@@ -65,7 +65,7 @@ namespace CombatSystems {
                     spawner.isBossWave = true;
                     spawner.killsToProgress = 1;
 
-                    HUD::bossIndicator("A LARGE ENTITY APPROACHES!");
+                    HUD::bossIndicator("INCOMING THREAT");
                 }
             }
         }

@@ -70,10 +70,6 @@ namespace PlayerSystems {
             });
         }
 
-        if (IsKeyPressed(KEY_BACKSLASH)) {
-            HUD::bossIndicator("A LARGE DISTURBANCE APPROACHES");
-        }
-
         if (Universe::getInputManager()->testBooleanBind(KeyboardAndMouse, "dash")) {
             if (!vel.linear.isApproxZero() && (player.dashTimer.hasElapsed() || !player.dashTimer.isRunning())) {
                 Particles::play(ParticleDB::ring(), trans.position);

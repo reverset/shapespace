@@ -16,7 +16,7 @@ namespace {
     }
 
     FontConfig& getBossIndicatorFontConfig() {
-        static auto fontConfig = FontConfig(AssetStore::getJetbrainsMonoRegular(), 32, 1, true);
+        static auto fontConfig = FontConfig(AssetStore::getJetbrainsMonoBoldItalic(), 32, 1, true);
         return fontConfig;
     }
 

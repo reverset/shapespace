@@ -65,7 +65,7 @@ void main() {
     float chevZone = max(halfSize.x - textHalf, 0.0);
     if (chevZone > 4.0) {
         float march = time * 40.0;
-        float chev = mod(fromEdge - abs(c.y) * 0.9 - march, 14.0);
+        float chev = mod(fromEdge + abs(c.y) * 0.9 - march, 14.0);
         float chevMask = step(chev, 5.0) * step(abs(c.y), halfSize.y - BORDER - 1.0);
         float fade = 1.0 - smoothstep(chevZone * 0.35, chevZone, fromEdge);
         col = mix(col, HOT * (0.7 + 0.5 * beat), chevMask * fade);

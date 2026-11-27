@@ -210,10 +210,21 @@ namespace Universe {
         CloseWindow();
     }
 
+    static void checkVsyncToggle() {
+        if (IsKeyPressed(KEY_V)) {
+            if (IsWindowState(FLAG_VSYNC_HINT)) {
+                ClearWindowState(FLAG_VSYNC_HINT);
+            } else {
+                SetWindowState(FLAG_VSYNC_HINT);
+            }
+        }
+    }
+
     static void runBlocking() {
         while (!WindowShouldClose() && !shutdown) {
             isProcessing = true;
             updateAll();
+            checkVsyncToggle();
             renderAll();
             isProcessing = false;
             runDeferred();
@@ -230,7 +241,7 @@ namespace Universe {
         resolutionY = height;
 
         camera = {
-            .offset = {static_cast<float>(width)*0.5f, static_cast<float>(height)*0.5f},
+            .offset = {static_cast<float>(renderWidth)*0.5f, static_cast<float>(renderHeight)*0.5f},
             .target = {0, 0},
             .rotation = 0.0f,
             .zoom = 1.0f,
