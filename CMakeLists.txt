@@ -119,6 +119,9 @@ add_executable(shapespace
         src/enemies/enemies.cpp
         src/combat/projectiles/boltbullet.cpp
         src/combat/projectiles/boltbullet.h
+        src/cinematic.h
+        src/cameraController.cpp
+        src/cameraController.h
 )
 
 target_include_directories(shapespace PRIVATE src)

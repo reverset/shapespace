@@ -259,6 +259,10 @@ public:
         startTime = -1;
     }
 
+    [[nodiscard]] Duration getTriggerThreshold() const {
+        return triggerThreshold;
+    }
+
     [[nodiscard]] double getElapsed() const {
         return timeFunc() - startTime;
     }

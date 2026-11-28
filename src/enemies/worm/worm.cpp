@@ -1,6 +1,7 @@
 #include "worm.h"
 
 #include "assetstore.h"
+#include "cinematic.h"
 #include "combat/components.h"
 #include "combat/projectiles/starbullet.h"
 #include "enemies/enemies.h"
@@ -273,11 +274,25 @@ namespace Enemies {
                 }
             },
             Components::PostMortem{ .destroy = false, .experienceAward = 5, .onDeath = [](const auto entity) {
-                if (auto* worm = ECS::registry.try_get<Worm>(entity)) {
+                auto [trans, worm] = ECS::registry.try_get<Transform2d, Worm>(entity);
+                if (trans && worm) {
                     switchState(*worm, WormState::Dying);
+
+                    const auto threshold = worm->explodeTimer.getTriggerThreshold();
+
+                    Universe::defer([pos = trans->position, life = threshold + Duration::ofSeconds(1)] {
+                        Universe::makeEntity(
+                            Cinematic::CameraFocus{
+                                .zoom = 0.7f,
+                            },
+                            Transform2d(pos),
+                            Transient(life)
+                        );
+                    });
                 }
 
                 SceneUtils::resetPostProcessShader();
+
             }},
             Components::DamageSound{ .sound = AssetStore::getHitSound() },
             EnemyMarker{ .boss = true }

@@ -81,12 +81,5 @@ namespace PlayerSystems {
         }
 
         trans.rotation = trans.position.directionTo(mousePos).toAngle() - PI/2.0f;
-
-        const auto camera = Universe::getCamera();
-        auto& camPos = camera->target;
-        camPos = Vec2(camPos).lerp(trans.position, Universe::getScaledDeltaTime() * 5);
-
-        const auto desiredZoom = GameUtil::lerp(camera->zoom, 1 - vel.linear.magnitudeSquared() / 100000.0f, Universe::getScaledDeltaTime() * 2.0f);
-        camera->zoom = GameUtil::clamp(desiredZoom, 0.5f, 1.0f);
     }
 }

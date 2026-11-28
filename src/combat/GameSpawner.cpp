@@ -1,5 +1,6 @@
 #include "GameSpawner.h"
 
+#include "cinematic.h"
 #include "enemies/enemyUtils.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "enemies/eel/eel.h"
@@ -15,7 +16,7 @@ namespace {
 
     void spawn(const Entity entity, const Vec2 p_pos, const std::size_t level, const bool boss = false) {
         Universe::defer([entity, p_pos, level, boss] {
-            if (!Universe::isValid(entity)) return;
+            if (!Universe::isValid(entity) || Cinematic::isActive()) return;
 
             const auto makeEntity = boss ? RandomGen::pick(bosses) : RandomGen::pick(choices);
             const auto position = boss ? p_pos + Vec2(0, -400) : p_pos + Vec2::randomDirection(SPAWN_RADIUS);
