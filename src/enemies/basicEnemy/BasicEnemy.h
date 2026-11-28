@@ -14,9 +14,10 @@ namespace Enemies {
     struct BasicEnemy {
         Timestamp lastFired;
         Duration shootCooldown;
+        float damageCoeff;
     };
 
-    inline Entity basicEnemy(const Vec2 position, const uint32_t healthCoeff) {
+    inline Entity basicEnemy(const Vec2 position, const uint32_t level) {
         const auto tex = AssetStore::getBlankTexture();
 
         const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.9 ? 1 : 0;
@@ -33,13 +34,13 @@ namespace Enemies {
                 .layer = Combat::DamageLayer::Enemy,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(Vec2::square(20), Vec2::square(-10)) } }
             },
-            Components::Health(20 * std::pow(healthCoeff, 1.2)),
+            Components::Health(20 * std::pow(level, 1.2)),
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward, .onDeath = [](const Entity e) {
                 const auto& trans = ECS::registry.get<const Transform2d>(e);
 
                 Particles::play(ParticleDB::pop(32), trans.position, { .tint = RED });
             } },
-            BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2) },
+            BasicEnemy{ .lastFired = Timestamp::now(), .shootCooldown = Duration::ofSeconds(2), .damageCoeff = static_cast<float>(std::pow(level, 1.1)) },
 
             Components::DamageSound{ .sound = AssetStore::getHitSound() },
             EnemyMarker{}

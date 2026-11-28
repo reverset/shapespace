@@ -78,7 +78,7 @@ namespace Enemies {
 
     }
 
-    Entity eel(const Vec2 position, const uint32_t healthCoeff) {
+    Entity eel(const Vec2 position, const uint32_t level) {
         const Transform2d trans(position);
         Sprite sprite(AssetStore::getEelTexture());
         sprite.setScale(2.0f);
@@ -100,12 +100,12 @@ namespace Enemies {
             sprite,
             RenderLayer(0),
             std::move(hurt),
-            Components::Health(40 * std::pow(healthCoeff, 1.2)), spine,
+            Components::Health(40 * std::pow(level, 1.2)), spine,
             eel,
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward },
 
             Components::DamageSource{
-                .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null),
+                .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE * std::pow(level, 1.1), Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null),
                 .volumes = { getHeadBox(hurt) },
                 .policy = Combat::HitPolicy{
                     .mode = Combat::HitMode::RepeatAfterInterval,

@@ -11,6 +11,8 @@ namespace Enemies {
 
         constexpr float STOPPING_DIST = 100.0f;
         constexpr float STOPPING_DIST_SQ = STOPPING_DIST * STOPPING_DIST;
+
+        constexpr Combat::Amount BASE_DAMAGE = 5;
     }
 
     void processBasicEnemy(const entt::view<BasicEnemyComponents>& view) {
@@ -37,9 +39,9 @@ namespace Enemies {
             if (enemy.lastFired.hasElapsed(enemy.shootCooldown)) {
                 enemy.lastFired = Timestamp::now();
 
-                Universe::defer([entity, bulletPos = trans.position, bulletVel = direction.resize(BULLET_SPEED)] {
+                Universe::defer([entity, bulletPos = trans.position, bulletVel = direction.resize(BULLET_SPEED), damageCoeff = enemy.damageCoeff] {
                     EntityDB::bullet(
-                        Combat::DamageEffect(5, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entity),
+                        Combat::DamageEffect(BASE_DAMAGE * damageCoeff, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entity),
                         bulletPos, bulletVel, PINK
                     );
                 });

@@ -248,7 +248,7 @@ namespace Enemies {
         }
     }
 
-    Entity worm(const Vec2 position, const std::uint32_t healthCoeff) {
+    Entity worm(const Vec2 position, const std::uint32_t level) {
         constexpr std::size_t segments = 25;
 
         Components::HurtRegions hurt{ .layer = Combat::DamageLayer::Enemy };
@@ -260,13 +260,13 @@ namespace Enemies {
         hitRegions.resize(segments+1, { Geometry::LocalBox(Vec2::zero()) });
 
         return Universe::makeEntity(
-            Worm(position, segments, 2.0f, AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture(), AssetStore::getWormTailTexture()),
+            Worm(position, segments, 2.0f, std::pow(level, 1.1), AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture(), AssetStore::getWormTailTexture()),
             Transform2d(position),
-            Components::Health(1000 * std::pow(healthCoeff, 1.2)),
+            Components::Health(1000 * std::pow(level, 1.2)),
             HUD::BossBar{ .name = "The Worm", .font = FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true) },
             hurt,
             Components::DamageSource{
-                .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE, Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null, YELLOW),
+                .effect = Combat::DamageEffect(BASE_MELEE_DAMAGE * std::pow(level, 1.05), Combat::DamageKind::Regular, Combat::DamageLayer::Player, entt::null, YELLOW),
                 .volumes = std::move(hitRegions),
                 .policy = Combat::HitPolicy{
                     .mode = Combat::HitMode::RepeatAfterInterval,

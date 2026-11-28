@@ -22,7 +22,7 @@ namespace Enemies {
         Duration untilNextLunge;
     };
 
-    Entity eel(Vec2 position, uint32_t health);
+    Entity eel(Vec2 position, uint32_t level);
 
     using EelComponents = With<Eel, Transform2d, Velocity, Sprite, Components::Health, BezierSpine, Components::HurtRegions, Components::DamageSource>;
 

@@ -24,9 +24,10 @@ namespace Enemies {
     struct Worm {
         std::vector<WormSegment> segments;
         std::vector<Vec2> joints;
-        float headAngle = 0.0f;
 
+        float headAngle = 0.0f;
         float scale = 1.0f;
+        float damageCoeff;
 
         TextureResource* wormBodyTex;
         TextureResource* wormFaceTex;
@@ -53,12 +54,13 @@ namespace Enemies {
             const Vec2 startingPos,
             const std::uint32_t segmentCount,
             const float scale,
+            const float damageCoeff,
             TextureResource* wormBodyTex,
             TextureResource* wormFaceTex,
             TextureResource* wormPupilTex,
             TextureResource* wormPupilDeadTex,
             TextureResource* wormTailTex
-        ) : scale(scale), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex), wormPupilDeadTex(wormPupilDeadTex), wormTailTex(wormTailTex) {
+        ) : scale(scale), damageCoeff(damageCoeff), wormBodyTex(wormBodyTex), wormFaceTex(wormFaceTex), wormPupilTex(wormPupilTex), wormPupilDeadTex(wormPupilDeadTex), wormTailTex(wormTailTex) {
             for (std::uint32_t i = 0; i < segmentCount; i++) {
                 segments.push_back(WormSegment{
                     .position = startingPos - Vec2((i+1) * 30, 0)
@@ -74,7 +76,7 @@ namespace Enemies {
     void processWorm(const entt::view<With<Worm, Transform2d, Components::Health, Components::HurtRegions, Components::DamageSource>>&);
     void drawWorm(const entt::view<With<Worm, Transform2d>>&);
 
-    Entity worm(Vec2 position, std::uint32_t healthCoeff);
+    Entity worm(Vec2 position, std::uint32_t level);
 }
 
 #endif //SHAPESPACE_WORM_H
