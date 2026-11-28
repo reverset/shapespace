@@ -12,7 +12,7 @@ namespace CombatSystems {
                     const auto healed = static_cast<std::uint64_t>(std::round(stats.regenPerSec));
                     health.applyHealing(healed);
 
-                    if (const auto* trans = ECSLayer::registry.try_get<Transform2d>(entity)) {
+                    if (const auto* trans = ECS::registry.try_get<Transform2d>(entity)) {
                         Universe::defer([healed, pos = trans->position] {
                             EntityDB::popupText(
                                 std::format("+{}", healed),

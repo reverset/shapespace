@@ -1,7 +1,7 @@
 #ifndef SHAPESPACE_ENTITIES_H
 #define SHAPESPACE_ENTITIES_H
 
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
 #include "engine/vec.h"

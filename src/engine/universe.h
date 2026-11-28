@@ -6,7 +6,7 @@
 #include <functional>
 
 #include "assert.h"
-#include "ecslayer.h"
+#include "ECS.h"
 #include "event.h"
 #include "resource.h"
 #include "vec.h"
@@ -18,21 +18,21 @@
 constexpr Color DARKERGRAY = GameUtil::colorLerp(DARKGRAY, BLACK, 0.5);
 
 namespace Universe {
-    inline ECSLayer::Schedule onUpdate;
-    inline ECSLayer::Schedule onLateUpdate;
+    inline ECS::Schedule onUpdate;
+    inline ECS::Schedule onLateUpdate;
 
-    inline auto onIrregularUpdate = ECSLayer::IrregularSchedule(5, 0.2);
+    inline auto onIrregularUpdate = ECS::IrregularSchedule(5, 0.2);
 
-    inline ECSLayer::Schedule prepaint;
+    inline ECS::Schedule prepaint;
 
-    inline ECSLayer::Schedule onEarlyRender2d;
-    inline ECSLayer::Schedule onRender2d;
-    inline ECSLayer::Schedule onLateRender2d;
+    inline ECS::Schedule onEarlyRender2d;
+    inline ECS::Schedule onRender2d;
+    inline ECS::Schedule onLateRender2d;
 
-    inline ECSLayer::Schedule onRenderUi;
+    inline ECS::Schedule onRenderUi;
 
-    inline ECSLayer::Schedule onFinalFrameUpdate;
-    inline ECSLayer::Schedule onDeInit;
+    inline ECS::Schedule onFinalFrameUpdate;
+    inline ECS::Schedule onDeInit;
 
     ResourceManager* getResourceManager();
     Input* getInputManager();
@@ -56,7 +56,7 @@ namespace Universe {
     void requestShutdown();
 
     inline bool isValid(const Entity entity) {
-        return ECSLayer::registry.valid(entity);
+        return ECS::registry.valid(entity);
     }
 
     template<typename... Args>
@@ -65,11 +65,11 @@ namespace Universe {
             Logging::fatal("Attempted to make entity when busy");
         }
 
-        return ECSLayer::makeEntity(std::forward<Args>(args)...);
+        return ECS::makeEntity(std::forward<Args>(args)...);
     }
 
     inline void destroyEntity(const Entity entity) {
-        ECSLayer::registry.destroy(entity);
+        ECS::registry.destroy(entity);
         DestroyEntityEvent evt{ .entity = entity };
         evt.send();
     }
@@ -89,14 +89,14 @@ namespace Universe {
             ASSERT_OR_LOG(alive, "attempt to remove component from invalid entity");
             return;
         }
-        ECSLayer::registry.remove<Args...>(entity);
+        ECS::registry.remove<Args...>(entity);
     }
 
     template<typename... Args>
     void queueRemoveComponent(const Entity entity) {
         defer([=] {
             if (isValid(entity)) {
-                ECSLayer::registry.remove<Args...>(entity);
+                ECS::registry.remove<Args...>(entity);
             }
         });
     }

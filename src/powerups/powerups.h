@@ -55,8 +55,8 @@ namespace Powerups {
 
     inline void recomputeStats(const Entity e) {
         Combat::CombatStats combatStats;
-        for (const auto& p : ECSLayer::registry.get<PowerupInventory>(e).powerups) p->contribute(combatStats);
-        ECSLayer::registry.emplace_or_replace<Combat::CombatStats>(e, combatStats);
+        for (const auto& p : ECS::registry.get<PowerupInventory>(e).powerups) p->contribute(combatStats);
+        ECS::registry.emplace_or_replace<Combat::CombatStats>(e, combatStats);
     }
 
     inline void callOnAdd(const Entity owner, PowerupInventory& inv) {

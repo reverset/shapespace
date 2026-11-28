@@ -22,7 +22,7 @@ namespace {
 
             const auto e = makeEntity(position, level);
 
-            auto& spawner = ECSLayer::registry.get<Combat::GameSpawner>(entity);
+            auto& spawner = ECS::registry.get<Combat::GameSpawner>(entity);
 
             spawner.enemies.push_back(e);
             spawner.spawnsSoFar += 1;
@@ -42,10 +42,10 @@ namespace CombatSystems {
     void processGameSpawner(const entt::view<With<Combat::GameSpawner>>& spawners) {
         if (HUD::isBossIndicatorOpen()) return;
 
-        const auto pentity = ECSLayer::registry.view<Player, Transform2d>().front();
+        const auto pentity = ECS::registry.view<Player, Transform2d>().front();
         if (pentity == entt::null) return;
 
-        const auto& ptrans = ECSLayer::registry.get<Transform2d>(pentity);
+        const auto& ptrans = ECS::registry.get<Transform2d>(pentity);
 
         for (auto [entity, spawner] : spawners.each()) {
 

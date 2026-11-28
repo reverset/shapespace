@@ -58,14 +58,14 @@ static void drawCombatBoxOutlines() {
         DrawRectangleLinesEx({.x = topLeft.x, .y = topLeft.y, .width = box.dimensions.x, .height = box.dimensions.y}, thickness, color);
     };
 
-    const auto hurtboxes = ECSLayer::registry.view<const Components::HurtRegions, const Transform2d>();
+    const auto hurtboxes = ECS::registry.view<const Components::HurtRegions, const Transform2d>();
     for (const auto [entity, hurtRegions, transform] : hurtboxes.each()) {
         for (const auto& region : hurtRegions.regions) {
             drawOutline(region.box, transform.position, 2.0f, SKYBLUE);
         }
     }
 
-    const auto hitboxes = ECSLayer::registry.view<const Components::DamageSource, const Transform2d>();
+    const auto hitboxes = ECS::registry.view<const Components::DamageSource, const Transform2d>();
     for (const auto [entity, damageSource, transform] : hitboxes.each()) {
         for (const auto& volume : damageSource.volumes) {
             drawOutline(volume, transform.position, 1.0f, ORANGE);

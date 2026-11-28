@@ -11,7 +11,7 @@ namespace EntityDB {
         const auto res = AssetStore::getStarTexture();
 
         auto emitter = Particles::Emitter{ .effect = ParticleDB::starSparks() };
-        emitter.rotation = vel.toAngle() + PI;
+        emitter.rotation = PI;
 
         return Universe::makeEntity(
             Sprite(res, tint).setScale(0.7),

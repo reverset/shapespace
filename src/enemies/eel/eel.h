@@ -2,7 +2,7 @@
 #define SHAPESPACE_EEL_H
 
 #include "combat/components.h"
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/standardcomponents.h"
 
 

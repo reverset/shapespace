@@ -60,7 +60,7 @@ namespace {
     }
 
     Entity findMenu() {
-        return ECSLayer::registry.view<Inventory::InventoryMenu>().front();
+        return ECS::registry.view<Inventory::InventoryMenu>().front();
     }
 
     void pause(Inventory::InventoryMenu& menu) {
@@ -72,14 +72,14 @@ namespace {
 namespace Inventory {
     bool isOpen() {
         const Entity e = findMenu();
-        return e != entt::null && !ECSLayer::registry.get<InventoryMenu>(e).closing;
+        return e != entt::null && !ECS::registry.get<InventoryMenu>(e).closing;
     }
 
     void open(const Entity owner) {
         if (PauseMenu::isOpen()) return;
 
         if (const Entity existing = findMenu(); existing != entt::null) {
-            auto& menu = ECSLayer::registry.get<InventoryMenu>(existing);
+            auto& menu = ECS::registry.get<InventoryMenu>(existing);
             if (menu.closing) {
                 menu.closing = false;
                 menu.owner = owner;
@@ -102,7 +102,7 @@ namespace Inventory {
         const Entity e = findMenu();
         if (e == entt::null) return;
 
-        auto& menu = ECSLayer::registry.get<InventoryMenu>(e);
+        auto& menu = ECS::registry.get<InventoryMenu>(e);
         if (menu.closing) return;
 
         menu.closing = true;
@@ -120,7 +120,7 @@ namespace InventorySystems {
                 return;
             }
 
-            const Entity player = ECSLayer::registry.view<Player, Powerups::PowerupInventory>().front();
+            const Entity player = ECS::registry.view<Player, Powerups::PowerupInventory>().front();
             if (player != entt::null) Inventory::open(player);
         }
 
@@ -161,14 +161,14 @@ namespace InventorySystems {
 
         void drawMenuContents(Entity, const Inventory::InventoryMenu& menu) {
             if (!Universe::isValid(menu.owner)) return;
-            const auto* inventory = ECSLayer::registry.try_get<Powerups::PowerupInventory>(menu.owner);
+            const auto* inventory = ECS::registry.try_get<Powerups::PowerupInventory>(menu.owner);
             if (inventory == nullptr) return;
 
             const RenderTexture2D target = *AssetStore::getInventoryPanelTexture()->getRenderTexture();
             const auto w = static_cast<float>(target.texture.width);
             const auto h = static_cast<float>(target.texture.height);
 
-            const auto* exp = ECSLayer::registry.try_get<Powerups::ExperienceTracker>(menu.owner);
+            const auto* exp = ECS::registry.try_get<Powerups::ExperienceTracker>(menu.owner);
             if (exp == nullptr) return;
 
             const UI::Context ui{.input = menu.input, .font = AssetStore::getJetbrainsMonoRegular()};
@@ -206,10 +206,10 @@ namespace InventorySystems {
                 if (UI::button(ui, levelUpRect, "+", 24, !upgradeAllowed)) {
                     Universe::defer([owner = menu.owner, i] {
                         if (!Universe::isValid(owner)) return;
-                        const auto* inv = ECSLayer::registry.try_get<Powerups::PowerupInventory>(owner);
+                        const auto* inv = ECS::registry.try_get<Powerups::PowerupInventory>(owner);
                         if (inv == nullptr || i >= inv->powerups.size()) return;
 
-                        auto* xp = ECSLayer::registry.try_get<Powerups::ExperienceTracker>(owner);
+                        auto* xp = ECS::registry.try_get<Powerups::ExperienceTracker>(owner);
                         if (xp == nullptr) return;
 
                         xp->experience = GameUtil::saturatingSub(xp->experience, inv->powerups[i]->levelCost());

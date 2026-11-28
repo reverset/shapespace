@@ -54,11 +54,11 @@ namespace {
 
 namespace PowerupDB {
     void BlahajPowerup::onAdd(const Entity owner) {
-        if (const auto* trans = ECSLayer::registry.try_get<Transform2d>(owner)) {
+        if (const auto* trans = ECS::registry.try_get<Transform2d>(owner)) {
             Universe::defer([pos = trans->position, owner, self = this] {
                 const auto e = EntityDB::blahaj(pos, owner);
 
-                const auto* inv = ECSLayer::registry.try_get<Powerups::PowerupInventory>(owner);
+                const auto* inv = ECS::registry.try_get<Powerups::PowerupInventory>(owner);
                 if (!inv) return;
 
                 for (const auto& p : inv->powerups) {
@@ -72,7 +72,7 @@ namespace PowerupDB {
 
     void BlahajPowerup::onLevelChanged(const Entity owner) {
         if (!Universe::isValid(blahaj)) return;
-        auto* blah = ECSLayer::registry.try_get<Blahaj::Blahaj>(blahaj);
+        auto* blah = ECS::registry.try_get<Blahaj::Blahaj>(blahaj);
         if (!blah) return;
 
         blah->level = level;
@@ -84,7 +84,7 @@ namespace PowerupSystems {
         for (auto [e, blahaj, trans, vel, sprite] : blahajs.each()) {
             if (!Universe::isValid(blahaj.owner)) continue;
 
-            const auto* ownerTrans = ECSLayer::registry.try_get<Transform2d>(blahaj.owner);
+            const auto* ownerTrans = ECS::registry.try_get<Transform2d>(blahaj.owner);
             if (!ownerTrans) continue;
 
             moveBlahaj(trans.position, vel.linear, ownerTrans->position);

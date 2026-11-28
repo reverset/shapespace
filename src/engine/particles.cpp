@@ -69,8 +69,8 @@ namespace Particles {
         }
 
         void updateEmitters(const float dt) {
-            for (auto [entity, component, trans] : ECSLayer::registry.view<Emitters, const Transform2d>().each()) {
-                const auto* velocity = ECSLayer::registry.try_get<Velocity>(entity);
+            for (auto [entity, component, trans] : ECS::registry.view<Emitters, const Transform2d>().each()) {
+                const auto* velocity = ECS::registry.try_get<Velocity>(entity);
 
                 for (auto& emitter : component.emitters) {
                     if (!emitter.active) {

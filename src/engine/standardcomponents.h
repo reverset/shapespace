@@ -302,7 +302,7 @@ namespace StandardComponentSystems {
         if (cRect.mask == 0) return;
 
         const auto rect = cRect.makeRect(trans.position);
-        const auto colliders = ECSLayer::registry.view<CollisionRect, const Transform2d>();
+        const auto colliders = ECS::registry.view<CollisionRect, const Transform2d>();
 
         for (auto [b, rect2, trans2] : colliders.each()) {
             if (a == b || !rect2.layerOverlapWithMask(cRect.mask)) continue;
@@ -456,7 +456,7 @@ namespace RenderingSystems {
 
 
     inline void renderSprites() {
-        const auto renderables = ECSLayer::registry.group<RenderLayer>(entt::get<Transform2d, Sprite>);
+        const auto renderables = ECS::registry.group<RenderLayer>(entt::get<Transform2d, Sprite>);
 
         // todo avoid sorting each time
         renderables.sort<RenderLayer>([](const RenderLayer& lhs, const RenderLayer& rhs) {
@@ -464,7 +464,7 @@ namespace RenderingSystems {
         }, entt::insertion_sort{});
 
         for (auto [entity, _a, trans, sprite] : renderables.each()) {
-            if (const auto* spine = ECSLayer::registry.try_get<BezierSpine>(entity)) {
+            if (const auto* spine = ECS::registry.try_get<BezierSpine>(entity)) {
                 drawCurvedSprite(sprite, trans, *spine);
             } else {
                sprite.render(trans.position, trans.rotation, trans.scale);

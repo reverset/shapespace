@@ -14,11 +14,11 @@ namespace Combat {
 
     // this function needs cleanup
     DamageResult resolve(const DamageRequest& req) {
-        if (auto* targetHealth = ECSLayer::registry.try_get<Components::Health>(req.target)) {
+        if (auto* targetHealth = ECS::registry.try_get<Components::Health>(req.target)) {
             if (targetHealth->isDead()) return DamageResult{ .request = req, .valid = false };
 
             if (targetHealth->isImpervious()) {
-                if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) { // needs refactoring
+                if (const auto* sourceTrans = ECS::registry.try_get<Transform2d>(req.source)) { // needs refactoring
                     Universe::defer([position = sourceTrans->position] {
                         EntityDB::popupText(
                             std::format("Impervious!"),
@@ -36,16 +36,16 @@ namespace Combat {
             // hit!
             auto dmg = req.info.damage;
             if (Universe::isValid(req.instigator)) {
-                if (const auto* atk = ECSLayer::registry.try_get<CombatStats>(req.instigator)) {
+                if (const auto* atk = ECS::registry.try_get<CombatStats>(req.instigator)) {
                     dmg = static_cast<Amount>(std::round(dmg * atk->damageMult));
                 }
             }
 
-            if (const auto* def = ECSLayer::registry.try_get<CombatStats>(req.target)) {
+            if (const auto* def = ECS::registry.try_get<CombatStats>(req.target)) {
                 dmg = static_cast<Amount>(std::round(dmg * def->damageTakenMult));
             }
 
-            if (const auto* sound = ECSLayer::registry.try_get<Components::DamageSound>(req.target)) {
+            if (const auto* sound = ECS::registry.try_get<Components::DamageSound>(req.target)) {
                 sound->sound->play();
             }
 
@@ -53,14 +53,14 @@ namespace Combat {
 
             bool fatal = false;
             if (targetHealth->isDead()) {
-                if (const auto* post = ECSLayer::registry.try_get<Components::PostMortem>(req.target)) {
+                if (const auto* post = ECS::registry.try_get<Components::PostMortem>(req.target)) {
                     post->onDeath(req.target);
                     if (post->destroy) {
                         Universe::queueDestroy(req.target);
                     }
 
                     if (post->experienceAward > 0) {
-                        if (auto* exp = ECSLayer::registry.try_get<Powerups::ExperienceTracker>(req.instigator)) {
+                        if (auto* exp = ECS::registry.try_get<Powerups::ExperienceTracker>(req.instigator)) {
                             exp->experience += post->experienceAward;
                         }
                     }
@@ -69,9 +69,9 @@ namespace Combat {
                 fatal = true;
             };
 
-            if (const auto* sourceTrans = ECSLayer::registry.try_get<Transform2d>(req.source)) {
+            if (const auto* sourceTrans = ECS::registry.try_get<Transform2d>(req.source)) {
                 // particles
-                if (const auto* dmgSource = ECSLayer::registry.try_get<Components::DamageSource>(req.source)) {
+                if (const auto* dmgSource = ECS::registry.try_get<Components::DamageSource>(req.source)) {
                     if (dmgSource->hitParticles != nullptr) {
                         Particles::play(dmgSource->hitParticles, sourceTrans->position, { .rotation = sourceTrans->rotation });
                     }
@@ -129,13 +129,13 @@ namespace CombatSystems {
     }
 
     void checkHitAndHurtOverlap(const entt::view<With<Components::DamageSource, const Transform2d>>& sources) {
-        const auto hurtables = ECSLayer::registry.view<const Components::Health, const Components::HurtRegions, const Transform2d>();
+        const auto hurtables = ECS::registry.view<const Components::Health, const Components::HurtRegions, const Transform2d>();
         const auto gameTime = Universe::getGameTime();
 
         for (auto [sourceEntity, source, trans] : sources.each()) {
             if (source.hasReachedHitLimit()) continue;
 
-            const bool destroyOnHit = ECSLayer::registry.all_of<Components::DestroyOnHit>(sourceEntity);
+            const bool destroyOnHit = ECS::registry.all_of<Components::DestroyOnHit>(sourceEntity);
             for (auto [victimEntity, health, regions, otherTrans] : hurtables.each()) {
                 if (regions.layer != source.effect.targetLayer || health.isDead()) continue;
                 if (!source.canHitTarget(victimEntity, gameTime)) continue;

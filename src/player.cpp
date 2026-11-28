@@ -35,7 +35,7 @@ namespace PlayerSystems {
             },
 
             Components::PostMortem({ .destroy = true, .onDeath = [](const auto p) {
-                const auto& trans = ECSLayer::registry.get<Transform2d>(p);
+                const auto& trans = ECS::registry.get<Transform2d>(p);
                 Particles::play(ParticleDB::explosion(), trans.position);
 
                 Universe::defer([] {
@@ -47,7 +47,7 @@ namespace PlayerSystems {
             Powerups::ExperienceTracker{ .experience = 0 }
         );
 
-        auto& inv = ECSLayer::registry.get<Powerups::PowerupInventory>(e);
+        auto& inv = ECS::registry.get<Powerups::PowerupInventory>(e);
         Powerups::callOnAdd(e, inv);
 
         return e;

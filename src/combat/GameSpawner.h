@@ -1,7 +1,7 @@
 #ifndef SHAPESPACE_GAMESPAWNER_H
 #define SHAPESPACE_GAMESPAWNER_H
 
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/universe.h"
 
 namespace Combat {

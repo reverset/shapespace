@@ -2,14 +2,14 @@
 
 #include "assetstore.h"
 #include "engine/anim.h"
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/screenspace.h"
 #include "engine/universe.h"
 #include "inventory/inventory.h"
 
 namespace {
     Entity findMenu() {
-        return ECSLayer::registry.view<PauseMenu::PauseMenu>().front();
+        return ECS::registry.view<PauseMenu::PauseMenu>().front();
     }
 
     void pause(PauseMenu::PauseMenu& menu) {
@@ -21,12 +21,12 @@ namespace {
 namespace PauseMenu {
     bool isOpen() {
         const auto e = findMenu();
-        return e != entt::null && !ECSLayer::registry.get<PauseMenu>(e).closing;
+        return e != entt::null && !ECS::registry.get<PauseMenu>(e).closing;
     }
 
     void open() {
         if (const auto existing = findMenu(); existing != entt::null) {
-            auto& menu = ECSLayer::registry.get<PauseMenu>(existing);
+            auto& menu = ECS::registry.get<PauseMenu>(existing);
             if (menu.closing) {
                 menu.closing = false;
                 pause(menu);
@@ -51,7 +51,7 @@ namespace PauseMenu {
         const Entity e = findMenu();
         if (e == entt::null) return;
 
-        auto& menu = ECSLayer::registry.get<PauseMenu>(e);
+        auto& menu = ECS::registry.get<PauseMenu>(e);
         if (menu.closing) return;
 
         menu.closing = true;

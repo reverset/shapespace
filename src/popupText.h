@@ -1,7 +1,7 @@
 #ifndef SHAPESPACE_DAMAGENUM_H
 #define SHAPESPACE_DAMAGENUM_H
 
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/resource.h"
 #include "engine/universe.h"
 

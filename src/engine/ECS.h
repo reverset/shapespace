@@ -14,7 +14,7 @@ using Without = entt::exclude_t<T...>;
 
 using Entity = entt::entity;
 
-namespace ECSLayer {
+namespace ECS {
     inline entt::registry registry;
 
     template<typename... Args>

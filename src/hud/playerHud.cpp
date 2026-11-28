@@ -157,7 +157,7 @@ namespace HUDSystems {
 
         Combat::DamageEvent::listen([](const auto event) {
             const auto req = event.result.request;
-            if (!ECSLayer::registry.all_of<Player>(req.target)) return;
+            if (!ECS::registry.all_of<Player>(req.target)) return;
 
             heartShake.add(0.8f);
             Universe::addCameraShake(1);

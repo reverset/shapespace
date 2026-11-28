@@ -273,7 +273,7 @@ namespace Enemies {
                 }
             },
             Components::PostMortem{ .destroy = false, .experienceAward = 5, .onDeath = [](const auto entity) {
-                if (auto* worm = ECSLayer::registry.try_get<Worm>(entity)) {
+                if (auto* worm = ECS::registry.try_get<Worm>(entity)) {
                     switchState(*worm, WormState::Dying);
                 }
 

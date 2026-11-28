@@ -6,7 +6,7 @@
 #include "raylib.h"
 #include "inputsys.h"
 
-#include "ecslayer.h"
+#include "ECS.h"
 #include "event.h"
 #include "particles.h"
 #include "shake.h"
@@ -82,7 +82,7 @@ namespace Universe {
 
         deferredActions.clear();
         Events::clearAllListeners();
-        ECSLayer::registry.clear();
+        ECS::registry.clear();
         Particles::clear();
 
         deferredActions.clear();
@@ -198,7 +198,7 @@ namespace Universe {
 
         onDeInit.tick();
 
-        ECSLayer::registry.clear();
+        ECS::registry.clear();
 
         delete resourceManager;
 

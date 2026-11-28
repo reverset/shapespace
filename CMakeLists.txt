@@ -55,7 +55,7 @@ add_executable(shapespace
         src/engine/anim.h
         src/engine/event.h
         src/engine/Files.h
-        src/engine/ecslayer.h
+        src/engine/ECS.h
         src/engine/standardcomponents.h
         src/assetstore.h
         src/entities.h
@@ -117,6 +117,8 @@ add_executable(shapespace
         src/powerups/squiggy.cpp
         src/powerups/squiggy.h
         src/enemies/enemies.cpp
+        src/combat/projectiles/boltbullet.cpp
+        src/combat/projectiles/boltbullet.h
 )
 
 target_include_directories(shapespace PRIVATE src)

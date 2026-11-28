@@ -2,7 +2,7 @@
 #define SHAPESPACE_DEFEAT_H
 
 #include "engine/anim.h"
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/resource.h"
 
 namespace Scenes {

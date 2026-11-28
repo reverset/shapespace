@@ -6,7 +6,7 @@ namespace Enemies {
         Entity closestEntity = entt::null;
         float closestDistSq = std::numeric_limits<float>::max();
 
-        for (const auto [e, _1, enemyTrans] : ECSLayer::registry.view<const EnemyMarker, const Transform2d>().each()) {
+        for (const auto [e, _1, enemyTrans] : ECS::registry.view<const EnemyMarker, const Transform2d>().each()) {
             const float distSq = enemyTrans.position.distanceSquared(pos);
             if (distSq < closestDistSq) {
                 closestDistSq = distSq;

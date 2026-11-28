@@ -3,7 +3,7 @@
 
 #include "particlePresets.h"
 #include "../../assetstore.h"
-#include "../../engine/ecslayer.h"
+#include "../../engine/ECS.h"
 #include "../../engine/vec.h"
 #include "../../engine/universe.h"
 #include "../../engine/standardcomponents.h"
@@ -35,7 +35,7 @@ namespace Enemies {
             },
             Components::Health(20 * std::pow(healthCoeff, 1.2)),
             Components::PostMortem{ .destroy = true, .experienceAward = xpReward, .onDeath = [](const Entity e) {
-                const auto& trans = ECSLayer::registry.get<const Transform2d>(e);
+                const auto& trans = ECS::registry.get<const Transform2d>(e);
 
                 Particles::play(ParticleDB::pop(32), trans.position, { .tint = RED });
             } },

@@ -3,6 +3,7 @@
 #include "assetstore.h"
 #include "entities.h"
 #include "powerups.h"
+#include "combat/projectiles/boltbullet.h"
 #include "enemies/enemies.h"
 
 namespace {
@@ -30,9 +31,9 @@ namespace {
 
                     const auto vel = bulletVel.rotate(angle);
 
-                    EntityDB::bullet(
-                        Combat::DamageEffect(4, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, owner, PURPLE),
-                        pos, vel, PURPLE
+                    EntityDB::boltbullet(
+                        Combat::DamageEffect(4, Combat::DamageKind::Regular, Combat::DamageLayer::Enemy, owner, GOLD),
+                        pos, vel
                     );
                 }
             });
@@ -54,11 +55,11 @@ namespace PowerupDB {
     }
 
     void SquiggyPowerup::onAdd(const Entity owner) {
-        if (const auto* trans = ECSLayer::registry.try_get<Transform2d>(owner)) {
+        if (const auto* trans = ECS::registry.try_get<Transform2d>(owner)) {
             Universe::defer([pos = trans->position, owner, self = this] {
                 const auto e = EntityDB::squiggy(pos, owner);
 
-                const auto* inv = ECSLayer::registry.try_get<Powerups::PowerupInventory>(owner);
+                const auto* inv = ECS::registry.try_get<Powerups::PowerupInventory>(owner);
                 if (!inv) return;
 
                 for (const auto& p : inv->powerups) {
@@ -86,7 +87,7 @@ namespace EntityDB {
 namespace PowerupSystems {
     void processSquiggy(const entt::view<With<Squiggy::Squiggy, Transform2d, Velocity, Sprite>>& squiggies) {
         for (auto [entity, squig, trans, vel, sprite] : squiggies.each()) {
-            const auto* ownerTrans = ECSLayer::registry.try_get<Transform2d>(squig.owner);
+            const auto* ownerTrans = ECS::registry.try_get<Transform2d>(squig.owner);
 
             if (ownerTrans) followOwner(squig, trans.position, vel.linear, ownerTrans->position);
 

@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "combat/components.h"
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/shake.h"
 #include "engine/standardcomponents.h"
 #include "engine/vec.h"

@@ -4,7 +4,7 @@
 
 #include "enemies/enemies.h"
 #include "enemies/enemyUtils.h"
-#include "engine/ecslayer.h"
+#include "engine/ECS.h"
 #include "engine/universe.h"
 
 namespace Combat {
@@ -52,7 +52,7 @@ namespace CombatSystems {
                     const auto offset = playerPos + Vec2::randomDirection(Combat::SPAWN_RADIUS);
                     const auto e = makeEnemy(offset, 1);
 
-                    if (auto* s = ECSLayer::registry.try_get<Combat::StandardSpawner>(spawnerEntity))
+                    if (auto* s = ECS::registry.try_get<Combat::StandardSpawner>(spawnerEntity))
                         s->enemies.push_back(e);
                 });
             }

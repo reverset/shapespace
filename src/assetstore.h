@@ -169,6 +169,11 @@ namespace AssetStore {
             "squiggy",
             new TextureResource("squiggy.png")
         );
+
+        man->registerResource(
+            "bolt1",
+            new TextureResource("bolts/bolt1.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -273,6 +278,10 @@ namespace AssetStore {
 
     inline TextureResource* getSquiggy() {
         return *Universe::getResourceManager()->getResource<TextureResource>("squiggy");
+    }
+
+    inline TextureResource* getBolt1() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("bolt1");
     }
 };
 
