@@ -174,6 +174,11 @@ namespace AssetStore {
             "bolt1",
             new TextureResource("bolts/bolt1.png")
         );
+
+        man->registerResource(
+            "splash",
+            new TextureResource("shapesinspace2.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -282,6 +287,10 @@ namespace AssetStore {
 
     inline TextureResource* getBolt1() {
         return *Universe::getResourceManager()->getResource<TextureResource>("bolt1");
+    }
+
+    inline TextureResource* getSplash() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("splash");
     }
 };
 
