@@ -24,6 +24,7 @@ namespace Universe {
     Input input;
 
     bool isProcessing = false;
+    bool cameraShakeAllowed = true;
 
     int resolutionX, resolutionY;
 
@@ -128,11 +129,17 @@ namespace Universe {
 
         ClearBackground(DARKGRAY);
 
-        const auto shakeOffset = cameraShake.offset(6);
-        const auto originalCameraTarget= Vec2(camera.target);
-        camera.target = originalCameraTarget + Vec2(shakeOffset);
+        bool shookCamera = false;
+        const auto originalCameraTarget = Vec2(camera.target);
+        if (cameraShakeAllowed) {
+            const auto shakeOffset = cameraShake.offset(6);
+            camera.target = originalCameraTarget + Vec2(shakeOffset);
+
+            shookCamera = true;
+        }
+
         BeginMode2D(camera);
-        camera.target = originalCameraTarget;
+        if (shookCamera) camera.target = originalCameraTarget;
 
         onEarlyRender2d.tick(); // more of a temporary solution.
         onRender2d.tick();
@@ -290,6 +297,14 @@ namespace Universe {
 
     void addCameraShake(const float trauma) {
         cameraShake.add(trauma);
+    }
+
+    void allowCameraShake(const bool permission) {
+        cameraShakeAllowed = permission;
+    }
+
+    bool isCameraShakeAllowed() {
+        return cameraShakeAllowed;
     }
 
     ResourceManager* getResourceManager() {

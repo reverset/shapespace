@@ -43,9 +43,13 @@ namespace UI {
 
     [[nodiscard]] bool button(const Context& ctx, Rectangle rect, const char* label, float textSize = 12.0f, bool disabled = false);
 
+    bool toggleButton(const Context& ctx, Rectangle rect, bool& value, bool disabled = false);
+
     [[nodiscard]] inline Rectangle centeredRect(const Rectangle&& rect) {
         return { .x = rect.x - rect.width / 2, .y = rect.y - rect.height / 2, .width = rect.width, .height = rect.height };
     }
+
+    [[nodiscard]] bool toggleButton(const Context& ctx, Rectangle rect, const char* label, bool& value, float textSize = 12.0f, bool disabled = false);
 }
 
 #endif //SHAPESPACE_UI_H

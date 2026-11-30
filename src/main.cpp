@@ -1,7 +1,6 @@
 
 #include "assetstore.h"
 #include "cameraController.h"
-#include "entities.h"
 #include "engine/particles.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
@@ -9,15 +8,14 @@
 #include "popupText.h"
 #include "combat/components.h"
 #include "combat/resolve.h"
-#include "combat/spawners.h"
 #include "enemies/enemies.h"
-#include "enemies/basicEnemy/BasicEnemy.h"
 #include "hud/playerHud.h"
 #include "inventory/inventory.h"
 #include "powerups/powerups.h"
 #include "scenes/gameScene.h"
 #include "scenes/pauseMenu.h"
 #include "scenes/scenes.h"
+#include "scenes/titleScreen.h"
 
 constexpr bool SHOW_HIT_OUTLINES = false;
 
@@ -104,7 +102,7 @@ int main() {
         Universe::onUpdate
             .registerSystemNoView<Velocity, Transform2d>(StandardComponentSystems::applyVelocity);
 
-        Scenes::gameScene();
+        Scenes::titleScreen();
 
     }, [] {});
 

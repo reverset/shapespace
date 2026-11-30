@@ -36,4 +36,26 @@ namespace UI {
 
         return hover && ctx.input.pressed && !disabled;
     }
+
+    bool toggleButton(const Context& ctx, const Rectangle rect, bool& value, const bool disabled) {
+        const bool hover = hovered(ctx, rect) && !disabled;
+        const bool clicked = hover && ctx.input.pressed;
+        if (clicked) value = !value;
+
+        Color fill = value ? ctx.style.buttonHover : ctx.style.button;
+        if (disabled) fill = ctx.style.buttonDown;
+        else if (hover && ctx.input.down) fill = ctx.style.buttonDown;
+        else if (hover) fill = ColorBrightness(fill, 0.15f);
+
+        DrawRectangleRec(rect, fill);
+        DrawRectangleLinesEx(rect, 1.0f, ctx.style.border);
+
+        constexpr float pad = 3.0f;
+        const float knobSize = std::fmax(std::fmin(rect.height, rect.width * 0.5f) - pad * 2.0f, 1.0f);
+        const float knobX = value ? rect.x + rect.width - pad - knobSize : rect.x + pad;
+        const Rectangle knob = { knobX, rect.y + (rect.height - knobSize) * 0.5f, knobSize, knobSize };
+        DrawRectangleRec(knob, disabled ? ctx.style.textDim : ctx.style.text);
+
+        return clicked;
+    }
 }

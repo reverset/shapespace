@@ -6,6 +6,8 @@
 #include "engine/screenspace.h"
 #include "engine/universe.h"
 #include "inventory/inventory.h"
+#include "scenes/titleScreen.h"
+#include "ui/ui.h"
 
 namespace {
     Entity findMenu() {
@@ -67,6 +69,7 @@ namespace PauseMenuSystems {
 
         void handleToggle() {
             if (!Universe::getInputManager()->testBooleanBind(KeyboardAndMouse, "pause")) return;
+            if (Scenes::isOnTitleScreen()) return;
 
             if (PauseMenu::isOpen()) {
                 PauseMenu::close();
@@ -113,7 +116,15 @@ namespace PauseMenuSystems {
             UI::text(ui, "paused", Vec2(contentX, titleY), 28, ui.style.text);
             DrawLineEx(Vec2(contentX, titleY + 22), Vec2(contentX + contentWidth, titleY + 22), 1.0f, ui.style.border);
 
-            const Rectangle exitButton = { .x = contentX, .y = titleY + 40, .width = contentWidth, .height = 30 };
+            const Rectangle homeButton = { .x = contentX, .y = titleY + 40, .width = contentWidth, .height = 30 };
+            const Rectangle exitButton = { .x = contentX, .y = titleY + 40 + 30 + PADDING, .width = contentWidth, .height = 30 };
+
+            if (UI::button(ui, homeButton, "home", 18)) {
+                Universe::defer([] {
+                    Scenes::titleScreen();
+                });
+            }
+
             if (UI::button(ui, exitButton, "exit", 18)) {
                 Universe::requestShutdown();
             }
@@ -129,4 +140,3 @@ namespace PauseMenuSystems {
             .registerSystemNoView<PauseMenu::PauseMenu>(drawPauseMenu);
     }
 }
-

@@ -156,6 +156,8 @@ namespace Universe {
     }
 
     void addCameraShake(float trauma);
+    void allowCameraShake(bool permission);
+    bool isCameraShakeAllowed();
 
     inline double getTime() {
         return GetTime();

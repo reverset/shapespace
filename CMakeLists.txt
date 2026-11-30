@@ -95,6 +95,8 @@ add_executable(shapespace
         src/combat/projectiles/starbullet.h
         src/scenes/gameScene.cpp
         src/scenes/gameScene.h
+        src/scenes/titleScreen.cpp
+        src/scenes/titleScreen.h
         src/powerups/powerups.cpp
         src/powerups/powerups.h
         src/combat/stats.h
