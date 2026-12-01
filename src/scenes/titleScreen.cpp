@@ -105,7 +105,10 @@ namespace SceneSystems {
 
         UI::text(ui, "credits", Vec2(width * 0.5f, height * CREDITS_CENTER_Y), 48, WHITE, UI::Align::Center);
 
-        for (const auto [index, credit] : std::views::enumerate(CREDITS)) {
+        // for (const auto [index, credit] : std::views::enumerate(CREDITS)) { // NOT SUPPORTED ON APPLE?????
+        for (std::size_t index = 0; index < std::size(CREDITS); index++) {
+            const auto credit = CREDITS[index];
+
             const auto nameLength = ui.font->measure(credit.name, CREDITS_FONT_SIZE, 1).x;
             const auto contLength = ui.font->measure(credit.contribution, CREDITS_FONT_SIZE, 1).x;
 
