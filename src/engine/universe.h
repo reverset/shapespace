@@ -159,6 +159,8 @@ namespace Universe {
     void allowCameraShake(bool permission);
     bool isCameraShakeAllowed();
 
+    void setVsync(bool enabled);
+
     inline double getTime() {
         return GetTime();
     }

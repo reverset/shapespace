@@ -217,21 +217,10 @@ namespace Universe {
         CloseWindow();
     }
 
-    static void checkVsyncToggle() {
-        if (IsKeyPressed(KEY_V)) {
-            if (IsWindowState(FLAG_VSYNC_HINT)) {
-                ClearWindowState(FLAG_VSYNC_HINT);
-            } else {
-                SetWindowState(FLAG_VSYNC_HINT);
-            }
-        }
-    }
-
     static void runBlocking() {
         while (!WindowShouldClose() && !shutdown) {
             isProcessing = true;
             updateAll();
-            checkVsyncToggle();
             renderAll();
             isProcessing = false;
             runDeferred();
@@ -305,6 +294,14 @@ namespace Universe {
 
     bool isCameraShakeAllowed() {
         return cameraShakeAllowed;
+    }
+
+    void setVsync(const bool enabled) {
+        if (enabled) {
+            SetWindowState(FLAG_VSYNC_HINT);
+        } else {
+            ClearWindowState(FLAG_VSYNC_HINT);
+        }
     }
 
     ResourceManager* getResourceManager() {

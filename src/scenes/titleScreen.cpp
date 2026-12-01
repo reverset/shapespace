@@ -16,6 +16,7 @@ namespace Scenes {
         const bool cameraShake = Universe::isCameraShakeAllowed();
         this->settings = {
             .cameraShake = cameraShake,
+            .vsync = IsWindowState(FLAG_VSYNC_HINT),
         };
     }
 
@@ -33,7 +34,7 @@ namespace Scenes {
 
 namespace SceneSystems {
     namespace {
-        constexpr float LOGO_CENTER_Y = 0.42f;
+        constexpr float LOGO_CENTER_Y = 0.5f;
 
         constexpr float BUTTON_WIDTH = 110.0f;
         constexpr float BUTTON_HEIGHT = 30.0f;
@@ -130,12 +131,20 @@ namespace SceneSystems {
 
         bool settingUpdated = false;
 
+        // put this in a function
         const char* cameraShakeText = "Camera Shake";
         const float cameraShakeWidth = ui.font->measure(cameraShakeText, 24, 1).x;
         const Rectangle cameraShakeButton = { .x = width * 0.5f + 20, .y = height * 0.5f - BUTTON_HEIGHT * 0.5f, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
 
+        const char* vsyncText = "Vsync";
+        const float vsyncWidth = ui.font->measure(vsyncText, 24, 1).x;
+        const Rectangle vsyncButton = { .x = width * 0.5f + 20, .y = height * 0.5f - BUTTON_HEIGHT * 0.5f + 40, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
+
         UI::text(ui, cameraShakeText, Vec2(width * 0.5f, height * 0.5f), 24, WHITE, UI::Align::Right);
         settingUpdated |= UI::toggleButton(ui, cameraShakeButton, scene.settings.cameraShake);
+
+        UI::text(ui, vsyncText, Vec2(width * 0.5f, height * 0.5f + 40), 24, WHITE, UI::Align::Right);
+        settingUpdated |= UI::toggleButton(ui, vsyncButton, scene.settings.vsync);
 
         const Rectangle homeButton = UI::centeredRect({ .x = width * 0.5f, .y = height * (1.0f - BUTTON_BOTTOM_MARGIN), .width = BUTTON_WIDTH, .height = BUTTON_HEIGHT });
         if (UI::button(ui, homeButton, "back", 24) || IsKeyPressed(KEY_ESCAPE)) {
@@ -144,6 +153,7 @@ namespace SceneSystems {
 
         if (settingUpdated) {
             Universe::allowCameraShake(scene.settings.cameraShake);
+            Universe::setVsync(scene.settings.vsync);
         }
     }
 
