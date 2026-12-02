@@ -54,13 +54,13 @@ private:
 };
 
 namespace Tweeners {
-    [[nodiscard]] constexpr std::function<double(double)> lerp(const double start, const double end) {
+    [[nodiscard]] inline std::function<double(double)> lerp(const double start, const double end) {
         return [=](const double dt) {
             return GameUtil::lerp(start, end, dt);
         };
     }
 
-    [[nodiscard]] constexpr std::function<std::string(double)> typewriter(const std::string text) {
+    [[nodiscard]] inline std::function<std::string(double)> typewriter(const std::string text) {
         return [=](const double dt) {
             return text.substr(0, static_cast<unsigned long>(dt * text.size()));
         };

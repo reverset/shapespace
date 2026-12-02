@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.3)
+cmake_minimum_required(VERSION 3.3)
 project(shapespace)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -9,8 +9,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
-
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O2")
 
 include(FetchContent)
 
@@ -136,6 +134,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 endif()
 
 if(WIN32)
+    target_sources(shapespace PRIVATE src/winmain.cpp)
     # Hide the console window for Release builds.
     set_target_properties(shapespace PROPERTIES
             WIN32_EXECUTABLE $<CONFIG:Release>
@@ -144,13 +143,12 @@ endif()
 
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    add_custom_target(sync_assets
+    add_custom_command(TARGET shapespace POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/assets"
             "$<TARGET_FILE_DIR:shapespace>/assets"
             COMMENT "Syncing assets"
             VERBATIM
     )
-    add_dependencies(shapespace sync_assets)
 endif()
 

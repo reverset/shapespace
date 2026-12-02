@@ -77,7 +77,7 @@ struct Vec2 {
         return { static_cast<float>(x), static_cast<float>(y) };
     }
 
-    [[nodiscard]] static constexpr Vec2 fromAngle(const float angle, const float magnitude) {
+    [[nodiscard]] static Vec2 fromAngle(const float angle, const float magnitude) {
         const float x = std::cos(angle);
         const float y = std::sin(angle);
 
@@ -85,7 +85,7 @@ struct Vec2 {
         return Vec2{x, y} * magnitude;
     }
 
-    [[nodiscard]] static constexpr Vec2 randomDirection(const float magnitude) {
+    [[nodiscard]] static Vec2 randomDirection(const float magnitude) {
         const double angle = RandomGen::randomNormalized() * PI * 2;
         return fromAngle(static_cast<float>(angle), magnitude);
     }
@@ -104,7 +104,7 @@ struct Vec2 {
         this->y = y;
     }
 
-    [[nodiscard]] constexpr Vec2 directionTo(const Vec2& other, const float scale = 1.0f) const {
+    [[nodiscard]] Vec2 directionTo(const Vec2& other, const float scale = 1.0f) const {
         return (other - *this).resize(scale);
     }
 
@@ -115,12 +115,12 @@ struct Vec2 {
         return dx*dx + dy*dy;
     }
 
-    [[nodiscard]] constexpr float distance(const Vec2& other) const {
+    [[nodiscard]] float distance(const Vec2& other) const {
         return std::sqrt(distanceSquared(other));
     }
 
 
-    [[nodiscard]] constexpr bool isNan() const {
+    [[nodiscard]] bool isNan() const {
         return std::isnan(x) || std::isnan(y);
     }
 
@@ -186,7 +186,7 @@ struct Vec2 {
         };
     }
 
-    [[nodiscard]] constexpr float toAngle() const {
+    [[nodiscard]] float toAngle() const {
         return std::atan2(y, x);
     }
 
@@ -194,7 +194,7 @@ struct Vec2 {
         return x * other.x + y * other.y;
     }
 
-    [[nodiscard]] constexpr float magnitude() const {
+    [[nodiscard]] float magnitude() const {
        return std::sqrt(dot(*this)) ;
     }
 
@@ -211,7 +211,7 @@ struct Vec2 {
         return isApprox(zero(), epsilon);
     }
 
-    [[nodiscard]] constexpr Vec2 normalizeOrZero() const {
+    [[nodiscard]] Vec2 normalizeOrZero() const {
         const float mag = magnitude();
         if (mag == 0) return {0, 0};
         return {x/mag, y/mag};
@@ -224,7 +224,7 @@ struct Vec2 {
         };
     }
 
-    [[nodiscard]] constexpr Vec2 moveTowardsMagnitude(const float target, const float delta) const {
+    [[nodiscard]] Vec2 moveTowardsMagnitude(const float target, const float delta) const {
         // const float angle = toAngle();
         // const float mag = magnitude();
         //
@@ -239,12 +239,12 @@ struct Vec2 {
         };
     }
 
-    [[nodiscard]] constexpr Vec2 rotate(const float radians) const {
+    [[nodiscard]] Vec2 rotate(const float radians) const {
         return fromAngle(toAngle() + radians, magnitude()); // TODO: avoid atan2 call by doing the matrix multiplication
     }
 
     // Will not be able to resize of the current magnitude is 0
-    [[nodiscard]] constexpr Vec2 resize(const float mag) const {
+    [[nodiscard]] Vec2 resize(const float mag) const {
         const auto currentMag = magnitude();
         if (currentMag == 0) return {0, 0};
 

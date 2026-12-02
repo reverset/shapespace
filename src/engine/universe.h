@@ -179,7 +179,7 @@ namespace Universe {
 struct Timestamp {
     double moment;
 
-    explicit Timestamp(const double time) {
+    constexpr explicit Timestamp(const double time) {
         moment = time;
     }
 
