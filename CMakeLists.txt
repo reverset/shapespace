@@ -123,6 +123,8 @@ add_executable(shapespace
         src/cinematic.h
         src/cameraController.cpp
         src/cameraController.h
+        src/debugEntity.cpp
+        src/debugEntity.h
 )
 
 target_include_directories(shapespace PRIVATE src)

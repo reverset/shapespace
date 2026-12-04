@@ -13,6 +13,7 @@ namespace EntityDB {
         emitter.rotation = PI;
 
         return Universe::makeEntity(
+            NamedEntity("boltbullet"),
             Sprite(res, tint).setScale(1.5),
             RenderLayer(10),
             Velocity(vel),

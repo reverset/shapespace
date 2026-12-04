@@ -1,6 +1,7 @@
 #include "squiggy.h"
 
 #include "assetstore.h"
+#include "engine/standardcomponents.h"
 #include "entities.h"
 #include "powerups.h"
 #include "combat/projectiles/boltbullet.h"
@@ -75,6 +76,7 @@ namespace PowerupDB {
 namespace EntityDB {
     Entity squiggy(const Vec2 pos, const Entity owner) {
         return Universe::makeEntity(
+            NamedEntity("Squiggy"),
             Squiggy::Squiggy{ .owner = owner },
             Sprite(AssetStore::getSquiggy()).setScale(0.5),
             RenderLayer(19),
@@ -95,4 +97,3 @@ namespace PowerupSystems {
         }
     }
 }
-

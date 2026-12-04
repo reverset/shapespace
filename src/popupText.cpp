@@ -9,6 +9,7 @@ namespace EntityDB {
         constexpr auto fadeout = Duration::ofSeconds(1.0);
 
         return Universe::makeEntity(
+            NamedEntity("popuptext"),
             UtiltiyEntities::PopupText{text, config, style, tint},
             Transform2d(position),
             Transient(lifetime),

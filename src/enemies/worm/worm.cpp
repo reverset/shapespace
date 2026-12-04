@@ -260,6 +260,7 @@ namespace Enemies {
         hitRegions.resize(segments+1, { Geometry::LocalBox(Vec2::zero()) });
 
         return Universe::makeEntity(
+            NamedEntity("worm"),
             Worm(position, segments, 2.0f, std::pow(level, 1.1), AssetStore::getWormBodyTexture(), AssetStore::getWormFaceTexture(), AssetStore::getWormPupilTexture(), AssetStore::getWormPupilDeadTexture(), AssetStore::getWormTailTexture()),
             Transform2d(position),
             Components::Health(1000 * std::pow(level, 1.2)),

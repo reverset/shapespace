@@ -23,6 +23,7 @@ namespace Enemies {
         const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.9 ? 1 : 0;
 
         return Universe::makeEntity(
+            NamedEntity("Square Enemy"),
             Transform2d(position),
             Velocity(),
             Sprite(tex, RED)

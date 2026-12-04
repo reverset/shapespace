@@ -12,6 +12,12 @@
 #include "resource.h"
 #include "universe.h"
 
+struct NamedEntity {
+    std::string name;
+
+    explicit NamedEntity(const std::string& name) : name(name) {}
+};
+
 struct Transform2d {
     Vec2 position = {0, 0};
     float rotation = 0.0f;

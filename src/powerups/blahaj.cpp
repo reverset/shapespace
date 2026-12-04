@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "assetstore.h"
+#include "engine/standardcomponents.h"
 #include "entities.h"
 #include "enemies/enemies.h"
 
@@ -102,6 +103,7 @@ namespace PowerupSystems {
 namespace EntityDB {
     Entity blahaj(const Vec2 pos, const Entity owner) {
         return Universe::makeEntity(
+            NamedEntity("blahaj"),
             Blahaj::Blahaj{ .owner = owner },
             Sprite(AssetStore::getBlahaj()).setScale(0.5),
             RenderLayer(20),

@@ -1,6 +1,7 @@
 
 #include "assetstore.h"
 #include "cameraController.h"
+#include "debugEntity.h"
 #include "engine/particles.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
@@ -94,6 +95,8 @@ int main() {
         CameraSystems::registerAll();
 
 #ifndef NDEBUG
+        DebugEntity::registerAll();
+
         if (SHOW_HIT_OUTLINES) Universe::onLateRender2d.registerCallable(drawCombatBoxOutlines);
 #endif
 

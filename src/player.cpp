@@ -1,5 +1,6 @@
 #include "player.h"
 
+#include "engine/standardcomponents.h"
 #include "hud/playerHud.h"
 #include "powerups/blahaj.h"
 #include "powerups/healthregen.h"
@@ -21,6 +22,7 @@ namespace PlayerSystems {
         powerups.push_back(std::make_unique<PowerupDB::SquiggyPowerup>());
 
         const Entity e = Universe::makeEntity(
+            NamedEntity("Player"),
             Sprite(res).setScale(0.2f),
             RenderLayer(30),
             Transform2d(position),

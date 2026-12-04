@@ -2,6 +2,7 @@
 
 #include "enemies/enemies.h"
 #include "enemies/enemyUtils.h"
+#include "engine/standardcomponents.h"
 
 namespace Enemies {
 
@@ -95,6 +96,7 @@ namespace Enemies {
         const std::uint64_t xpReward = RandomGen::randomNormalized() > 0.6 ? 1 : 0;
 
         return Universe::makeEntity(
+            NamedEntity("eel"),
             trans,
             Velocity(),
             sprite,
