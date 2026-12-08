@@ -30,6 +30,16 @@ namespace Universe {
 
     float renderResolutionScale = 1.0f;
 
+    bool fpsVisible = false;
+
+    void setFpsVisible(const bool fps) {
+        fpsVisible = fps;
+    }
+
+    bool isFpsVisible() {
+        return fpsVisible;
+    }
+
     int getResolutionX() {
         return resolutionX;
     }
@@ -156,7 +166,7 @@ namespace Universe {
         onRenderUi.tick();
 
         // DrawRectangle(0, 0, 150, 50, Fade(BLACK, 0.8));
-        DrawFPS(15, 40);
+        if (fpsVisible) DrawFPS(15, 40);
         // DrawText(GameUtil::fmt("entities: %d", getEntityStorage().size()).c_str(), 15, 35, 20, WHITE);
 
         EndTextureMode();

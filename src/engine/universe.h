@@ -55,6 +55,9 @@ namespace Universe {
 
     void requestShutdown();
 
+    void setFpsVisible(bool fps);
+    bool isFpsVisible();
+
     inline bool isValid(const Entity entity) {
         return ECS::registry.valid(entity);
     }

@@ -16,7 +16,6 @@ out vec4 finalColor;
 const float OPEN_TIME = 0.22;
 const float CLOSE_TIME = 0.28;
 const float BEAT_PERIOD = 0.85;
-const float BORDER = 3.0;
 
 const vec3 DEEP = vec3(0.22, 0.0, 0.02);
 const vec3 CRIMSON = vec3(0.62, 0.02, 0.05);
@@ -66,25 +65,12 @@ void main() {
     if (chevZone > 4.0) {
         float march = time * 40.0;
         float chev = mod(fromEdge + abs(c.y) * 0.9 - march, 14.0);
-        float chevMask = step(chev, 5.0) * step(abs(c.y), halfSize.y - BORDER - 1.0);
-        float fade = 1.0 - smoothstep(chevZone * 0.35, chevZone, fromEdge);
+        float chevMask = step(chev, 5.0);
+        // fade out chevrons gradually
+        float fade = 1.0 - smoothstep(0.0, chevZone * 0.6, fromEdge);
+        fade *= fade * fade;
         col = mix(col, HOT * (0.7 + 0.5 * beat), chevMask * fade);
     }
-
-    float sweepT = mod(time, BEAT_PERIOD) / 0.45;
-    float sweepX = mix(-halfSize.x - 30.0, halfSize.x + 30.0, sweepT);
-    float slant = c.x - sweepX + c.y * 0.6;
-    float sweep = exp(-slant * slant * 0.004) * step(sweepT, 1.0);
-    float behindText = 1.0 - 0.6 * (1.0 - smoothstep(textHalf - 20.0, textHalf + 20.0, abs(c.x)));
-    col += HOT * sweep * 0.55 * behindText;
-
-    float border = step(halfSize.y - BORDER, abs(c.y));
-    float stripe = step(0.5, fract((px.x + px.y * sign(c.y) + time * 36.0) / 12.0));
-    vec3 borderCol = mix(vec3(0.06, 0.0, 0.0), HOT * (0.85 + 0.6 * beat), stripe);
-    col = mix(col, borderCol, border);
-
-    float innerEdge = step(halfSize.y - BORDER - 1.0, abs(c.y)) * (1.0 - border);
-    col = mix(col, HOT * 0.9, innerEdge);
 
     float flash = 1.0 - smoothstep(0.0, OPEN_TIME * 1.4, time);
     col = mix(col, WHITE_HOT, flash);

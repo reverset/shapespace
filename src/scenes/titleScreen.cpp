@@ -17,6 +17,7 @@ namespace Scenes {
         this->settings = {
             .cameraShake = cameraShake,
             .vsync = IsWindowState(FLAG_VSYNC_HINT),
+            .fps = Universe::isFpsVisible(),
         };
     }
 
@@ -55,6 +56,7 @@ namespace SceneSystems {
         constexpr float LINE_THICKNESS = 2;
 
         constexpr float TOGGLE_BUTTON_WIDTH = BUTTON_WIDTH * 0.5f;
+        constexpr float SETTINGS_BUTTON_Y_START = 0.2;
 
         struct Credit {
             const char* name;
@@ -137,17 +139,24 @@ namespace SceneSystems {
         // put this in a function
         const char* cameraShakeText = "Camera Shake";
         const float cameraShakeWidth = ui.font->measure(cameraShakeText, 24, 1).x;
-        const Rectangle cameraShakeButton = { .x = width * 0.5f + 20, .y = height * 0.5f - BUTTON_HEIGHT * 0.5f, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
+        const Rectangle cameraShakeButton = { .x = width * 0.5f + 20, .y = height * SETTINGS_BUTTON_Y_START - BUTTON_HEIGHT * 0.5f, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
 
         const char* vsyncText = "Vsync";
         const float vsyncWidth = ui.font->measure(vsyncText, 24, 1).x;
-        const Rectangle vsyncButton = { .x = width * 0.5f + 20, .y = height * 0.5f - BUTTON_HEIGHT * 0.5f + 40, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
+        const Rectangle vsyncButton = { .x = width * 0.5f + 20, .y = height * SETTINGS_BUTTON_Y_START - BUTTON_HEIGHT * 0.5f + 40, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
 
-        UI::text(ui, cameraShakeText, Vec2(width * 0.5f, height * 0.5f), 24, WHITE, UI::Align::Right);
+        const char* fpsText = "Show FPS";
+        const float fpsWidth = ui.font->measure(fpsText, 24, 1).x;
+        const Rectangle fpsButton = { .x = width * 0.5f + 20, .y = height * SETTINGS_BUTTON_Y_START - BUTTON_HEIGHT * 0.5f + 80, .width = TOGGLE_BUTTON_WIDTH, .height = BUTTON_HEIGHT };
+
+        UI::text(ui, cameraShakeText, Vec2(width * 0.5f, height * SETTINGS_BUTTON_Y_START), 24, WHITE, UI::Align::Right);
         settingUpdated |= UI::toggleButton(ui, cameraShakeButton, scene.settings.cameraShake);
 
-        UI::text(ui, vsyncText, Vec2(width * 0.5f, height * 0.5f + 40), 24, WHITE, UI::Align::Right);
+        UI::text(ui, vsyncText, Vec2(width * 0.5f, height * SETTINGS_BUTTON_Y_START + 40), 24, WHITE, UI::Align::Right);
         settingUpdated |= UI::toggleButton(ui, vsyncButton, scene.settings.vsync);
+
+        UI::text(ui, fpsText, Vec2(width * 0.5f, height * SETTINGS_BUTTON_Y_START + 80), 24, WHITE, UI::Align::Right);
+        settingUpdated |= UI::toggleButton(ui, fpsButton, scene.settings.fps);
 
         const Rectangle homeButton = UI::centeredRect({ .x = width * 0.5f, .y = height * (1.0f - BUTTON_BOTTOM_MARGIN), .width = BUTTON_WIDTH, .height = BUTTON_HEIGHT });
         if (UI::button(ui, homeButton, "back", 24) || IsKeyPressed(KEY_ESCAPE)) {
@@ -157,6 +166,7 @@ namespace SceneSystems {
         if (settingUpdated) {
             Universe::allowCameraShake(scene.settings.cameraShake);
             Universe::setVsync(scene.settings.vsync);
+            Universe::setFpsVisible(scene.settings.fps);
         }
     }
 

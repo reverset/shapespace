@@ -145,11 +145,12 @@ endif()
 
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-    add_custom_command(TARGET shapespace POST_BUILD
+    add_custom_target(sync_assets ALL
             COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/assets"
             "$<TARGET_FILE_DIR:shapespace>/assets"
             COMMENT "Syncing assets"
             VERBATIM
     )
+    add_dependencies(shapespace sync_assets)
 endif()

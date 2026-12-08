@@ -13,11 +13,12 @@ namespace Scenes {
     struct Settings {
         bool cameraShake;
         bool vsync;
+        bool fps;
     };
 
     struct TitleScene {
         float logoScale = 1.0f;
-        TitleScreen screen= TitleScreen::Home;
+        TitleScreen screen = TitleScreen::Home;
         Settings settings;
 
         TitleScene();
