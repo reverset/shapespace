@@ -36,6 +36,7 @@ Most of the art is public domain with a few assets made by some of my friends.
 ## Technology Used
 - **Raylib 6.0** for rendering, asset loading, input, and playing sounds.
 - **EnTT** provides a structure for managing entities with components and registering systems for behavior.
+- **C++23** for some 'modern' code.
 
 # Screenshots
 ![The eel enemy](screenshots/eel.png)
