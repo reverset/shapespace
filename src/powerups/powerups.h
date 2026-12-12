@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "combat/stats.h"
+#include "engine/logging.h"
 #include "engine/standardcomponents.h"
 
 namespace Powerups {
@@ -89,6 +90,26 @@ namespace Powerups {
 
     // must not be called while the universe is busy
     void grant(Entity owner, std::unique_ptr<Powerup> powerup);
+
+    inline void revoke(PowerupInventory& inv, const Entity owner, const std::string_view name) {
+        bool found = false;
+        for (auto iter = inv.powerups.begin(); iter != inv.powerups.end(); iter++) {
+            auto& powerup = *iter;
+            if (powerup->name() == name) {
+                powerup->onRemove(owner);
+                inv.powerups.erase(iter);
+
+                found = true;
+                break;
+            }
+        }
+        if (found) {
+            recomputeStats(owner);
+        } else {
+            Logging::logWarn("Attempted to remove powerup that was not present: {}", name);
+        }
+
+    }
 
     struct ExperienceTracker {
         std::uint64_t experience;

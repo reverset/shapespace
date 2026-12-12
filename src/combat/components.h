@@ -18,7 +18,7 @@ namespace Components {
     public:
         explicit Health(uint32_t maxHealth);
 
-        Health& setImpervious(const bool impervious) {
+        Health& setImpervious(const bool impervious) { // this function needs some kind of priority or level parameter, so that multiple things that enable/disable this don't interfere with each other.
             this->impervious = impervious;
             return *this;
         }

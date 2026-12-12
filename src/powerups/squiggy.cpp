@@ -2,7 +2,6 @@
 
 #include "assetstore.h"
 #include "engine/standardcomponents.h"
-#include "entities.h"
 #include "powerups.h"
 #include "combat/projectiles/boltbullet.h"
 #include "enemies/enemies.h"

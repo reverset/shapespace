@@ -127,6 +127,8 @@ add_executable(shapespace
         src/debugEntity.h
         src/powerups/powerupSelect.cpp
         src/powerups/powerupSelect.h
+        src/powerups/mrpower.h
+        src/powerups/mrpower.cpp
 )
 
 target_include_directories(shapespace PRIVATE src)

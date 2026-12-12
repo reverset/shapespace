@@ -3,10 +3,10 @@
 
 #include "engine/universe.h"
 #include "engine/standardcomponents.h"
-#include "entities.h"
-#include "combat/types.h"
 
-// TODO clean up into a separate compilation unit!
+namespace PlayerConstants {
+    constexpr float SCALE = 0.2f;
+}
 
 struct Player {
     GameTimer dashTimer = GameTimer::ofGameTime(Duration::ofSeconds(3), false);

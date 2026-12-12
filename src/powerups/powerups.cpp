@@ -8,6 +8,7 @@
 #include "engine/resource.h"
 #include "healthregen.h"
 #include "popupText.h"
+#include "powerups/mrpower.h"
 #include "powerups/powerupSelect.h"
 #include "resistance.h"
 #include "strength.h"
@@ -29,12 +30,13 @@ namespace {
         return std::make_unique<T>();
     }
 
-    constexpr std::array<Powerups::PowerupFactory, 5> CATALOG = {
+    constexpr std::array<Powerups::PowerupFactory, 6> CATALOG = {
         make<PowerupDB::HealthRegeneration>,
         make<PowerupDB::Resistance>,
         make<PowerupDB::Strength>,
         make<PowerupDB::BlahajPowerup>,
         make<PowerupDB::SquiggyPowerup>,
+        make<PowerupDB::MrPower>,
     };
 }
 

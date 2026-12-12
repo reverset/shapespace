@@ -7,9 +7,11 @@
 namespace Combat {
     struct CombatStats {
         float damageMult = 1.0f;
-        float damageTakenMult = 1.0f; // TODO IMPLEMENTATION
+        float damageTakenMult = 1.0f;
         float regenPerSec = 0.0f;
         float dotFraction = 0.0f;    // TODO IMPLEMENTATION
+
+        bool powerMode = false;
 
         GameTimer healTimer = GameTimer::ofGameTime(Duration::ofSeconds(1));
     };

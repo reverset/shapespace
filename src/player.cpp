@@ -1,12 +1,10 @@
 #include "player.h"
 
+#include "assetstore.h"
 #include "engine/standardcomponents.h"
-#include "hud/playerHud.h"
-#include "powerups/blahaj.h"
-#include "powerups/healthregen.h"
-#include "powerups/resistance.h"
-#include "powerups/squiggy.h"
-#include "powerups/strength.h"
+#include "entities.h"
+#include "particlePresets.h"
+#include "powerups/powerups.h"
 #include "scenes/defeat.h"
 
 namespace PlayerSystems {
@@ -23,7 +21,7 @@ namespace PlayerSystems {
 
         const Entity e = Universe::makeEntity(
             NamedEntity("Player"),
-            Sprite(res).setScale(0.2f),
+            Sprite(res).setScale(PlayerConstants::SCALE),
             RenderLayer(30),
             Transform2d(position),
             Velocity(),

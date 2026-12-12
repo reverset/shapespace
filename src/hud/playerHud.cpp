@@ -1,5 +1,7 @@
 #include "playerHud.h"
 
+#include "assetstore.h"
+#include "combat/components.h"
 #include "components.h"
 #include "combat/events.h"
 #include "../engine/shake.h"

@@ -1,7 +1,7 @@
 #include "BasicEnemy.h"
 
-#include "player.h"
 #include "enemies/enemyUtils.h"
+#include "entities.h"
 
 namespace Enemies {
     namespace {

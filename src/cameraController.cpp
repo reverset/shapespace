@@ -1,6 +1,7 @@
 #include "cameraController.h"
 
 #include "cinematic.h"
+#include "combat/components.h"
 #include "player.h"
 #include "engine/universe.h"
 
