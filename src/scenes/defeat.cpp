@@ -48,7 +48,7 @@ namespace SceneSystems {
         const auto buttonY = GameUtil::lerp(500.0f, VirtualScreenSpace::center().y + 100, scene.slowness);
         const Rectangle restartButton = UI::centeredRect({ .x = VirtualScreenSpace::center().x, .y = buttonY, .width = 100, .height = 30 });
 
-        if (IsKeyDown(KEY_ENTER) || UI::button(ui, restartButton, "Restart", 18)) {
+        if (IsKeyDown(KEY_ENTER) || UI::button(ui, restartButton, "restart", 18)) {
             Universe::defer([] {
                 Scenes::gameScene();
             });

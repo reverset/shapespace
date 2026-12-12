@@ -4,9 +4,6 @@
 #include "engine/logging.h"
 #include "engine/standardcomponents.h"
 #include "engine/universe.h"
-#include "player.h"
-#include "powerups/powerups.h"
-#include "powerups/powerupSelect.h"
 #include <cstddef>
 #include <format>
 #include <optional>

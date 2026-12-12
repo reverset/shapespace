@@ -1,12 +1,12 @@
 #include "GameSpawner.h"
 
 #include "cinematic.h"
-#include "enemies/enemyUtils.h"
 #include "enemies/basicEnemy/BasicEnemy.h"
 #include "enemies/eel/eel.h"
 #include "enemies/worm/worm.h"
 #include "engine/universe.h"
 #include "hud/playerHud.h"
+#include "powerups/powerups.h"
 
 namespace {
     constexpr std::array<Entity(*)(Vec2, std::uint32_t), 2> choices = { Enemies::basicEnemy, Enemies::eel };
@@ -51,6 +51,15 @@ namespace CombatSystems {
         for (auto [entity, spawner] : spawners.each()) {
 
             std::erase_if(spawner.enemies, [](const Entity e) { return !Universe::isValid(e); });
+
+            if (spawner.spacestationSpawnDelay.hasElapsedAdvance()) {
+                Universe::defer([p_pos = ptrans.position] {
+                    const auto pos = Vec2::randomDirection(400);
+                    const auto vel = pos.directionTo(p_pos, 100);
+
+                    EntityDB::spacestation(p_pos + pos, vel);
+                });
+            }
 
             if (spawner.spawnsSoFar < spawner.killsToProgress && spawner.spawnDelay.hasElapsedAdvance()) {
                 spawn(entity, ptrans.position, spawner.wave, spawner.isBossWave);

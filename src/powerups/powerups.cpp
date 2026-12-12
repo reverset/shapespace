@@ -5,7 +5,9 @@
 
 #include "assetstore.h"
 #include "blahaj.h"
+#include "engine/resource.h"
 #include "healthregen.h"
+#include "popupText.h"
 #include "powerups/powerupSelect.h"
 #include "resistance.h"
 #include "strength.h"
@@ -93,8 +95,19 @@ namespace PowerupSystems {
             if (distance < SPACESTATION_TRIGGER_DISTANCE_SQ) {
                 Universe::queueDestroy(entity);
 
+
                 const Entity player = ECS::registry.view<Player, Powerups::PowerupInventory>().front();
-                if (player != entt::null) PowerupSelect::open(player);
+
+                if (player != entt::null) {
+                    if (Powerups::available(player).empty()) {
+                        Universe::defer([p_pos = ptrans->position] {
+                            EntityDB::popupText("All powerups unlocked!", FontConfig(AssetStore::getJetbrainsMonoRegular(), 24, 1, true), p_pos);
+                        });
+                    } else {
+                        if (player != entt::null) PowerupSelect::open(player);
+                    }
+                }
+
             }
         }
     }

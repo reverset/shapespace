@@ -30,7 +30,7 @@ namespace PlayerSystems {
             Powerups::PowerupInventory(std::move(powerups)),
 
             Player{},
-            Components::Health(100),
+            Components::Health(200),
             Components::HurtRegions{
                 .layer = Combat::DamageLayer::Player,
                 .regions = { Components::HurtRegion{ .box = Geometry::LocalBox(hitboxSize, hitboxSize * -0.5f) } }
