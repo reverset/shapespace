@@ -221,7 +221,7 @@ namespace InventorySystems {
             }
 
             if (inventory->powerups.empty()) {
-                UI::text(ui, "no powerups yet", Vec2(w * 0.5f, h * 0.5f), 12.0f, ui.style.textDim, UI::Align::Center);
+                UI::text(ui, "no powerups yet", Vec2(w * 0.5f, h * 0.5f), 24.0f, ui.style.textDim, UI::Align::Center);
             }
 
             EndTextureMode();

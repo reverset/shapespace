@@ -1,6 +1,7 @@
 #ifndef SHAPESPACE_ASSETSTORE_H
 #define SHAPESPACE_ASSETSTORE_H
 
+#include "engine/resource.h"
 #include "engine/universe.h"
 
 namespace AssetStore {
@@ -179,6 +180,11 @@ namespace AssetStore {
             "splash",
             new TextureResource("shapesinspace2.png")
         );
+
+        man->registerResource(
+            "space-station",
+            new TextureResource("kenny/space-shooter-extension/PNG/Sprites/Station/spaceStation_018.png")
+        );
     }
 
     inline TextureResource* getBlankTexture() {
@@ -291,6 +297,10 @@ namespace AssetStore {
 
     inline TextureResource* getSplash() {
         return *Universe::getResourceManager()->getResource<TextureResource>("splash");
+    }
+
+    inline TextureResource* getSpaceStation() {
+        return *Universe::getResourceManager()->getResource<TextureResource>("space-station");
     }
 };
 

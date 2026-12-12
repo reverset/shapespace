@@ -74,8 +74,15 @@ namespace Powerups {
     };
 }
 
+namespace EntityDB {
+    struct SpacestationComponent {};
+
+    Entity spacestation(Vec2 position, Vec2 velocity);
+}
+
 namespace PowerupSystems {
     void processPowerups(const entt::view<With<Powerups::PowerupInventory>>& view);
+    void processSpacestation(const entt::view<With<EntityDB::SpacestationComponent, const Transform2d>>&);
     void registerAll();
 }
 

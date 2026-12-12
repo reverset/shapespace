@@ -17,6 +17,7 @@
 namespace GameUtil {
     constexpr float PI_FOURTH = PI / 4.0f;
     constexpr float PI_SIXTH = PI / 6.0f;
+    constexpr float TAU = 2.0f * PI;
 
     template <typename T>
     void insertSorted(std::vector<T>* list, T&& item, const std::function<int(const T&, const T&)>& comparator) {

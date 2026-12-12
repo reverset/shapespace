@@ -15,11 +15,11 @@ namespace PlayerSystems {
         constexpr Vec2 hitboxSize = Vec2::square(20.0f);
 
         std::vector<std::unique_ptr<Powerups::Powerup>> powerups;
-        powerups.push_back(std::make_unique<PowerupDB::HealthRegeneration>());
-        powerups.push_back(std::make_unique<PowerupDB::Resistance>());
-        powerups.push_back(std::make_unique<PowerupDB::Strength>());
-        powerups.push_back(std::make_unique<PowerupDB::BlahajPowerup>());
-        powerups.push_back(std::make_unique<PowerupDB::SquiggyPowerup>());
+        // powerups.push_back(std::make_unique<PowerupDB::HealthRegeneration>());
+        // powerups.push_back(std::make_unique<PowerupDB::Resistance>());
+        // powerups.push_back(std::make_unique<PowerupDB::Strength>());
+        // powerups.push_back(std::make_unique<PowerupDB::BlahajPowerup>());
+        // powerups.push_back(std::make_unique<PowerupDB::SquiggyPowerup>());
 
         const Entity e = Universe::makeEntity(
             NamedEntity("Player"),

@@ -143,13 +143,18 @@ struct Velocity {
         this->linear = linearVel;
     }
 
+    explicit Velocity(const Vec2 linearVel, const float angularVel) {
+        this->linear = linearVel;
+        this->angularVelocity = angularVel;
+    }
+
     explicit Velocity(const float x, float y) {
         linear = {x, y};
     }
 
-    explicit Velocity(const float x, float y, const float theta) {
+    explicit Velocity(const float x, float y, const float omega) {
         linear = {x, y};
-        angularVelocity = theta;
+        angularVelocity = omega;
     }
 };
 
