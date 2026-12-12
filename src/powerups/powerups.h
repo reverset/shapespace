@@ -1,5 +1,8 @@
 #ifndef SHAPESPACE_POWERUPS_H
 #define SHAPESPACE_POWERUPS_H
+#include <memory>
+#include <span>
+#include <string_view>
 #include <vector>
 
 #include "combat/stats.h"
@@ -14,6 +17,8 @@ namespace Powerups {
         void onAddPre(Entity owner);
 
         [[nodiscard]] virtual std::string_view name() const = 0;
+
+        [[nodiscard]] virtual std::string_view description() const = 0;
 
         [[nodiscard]] virtual std::uint64_t maxLevel() const {
             return 0;
@@ -68,6 +73,22 @@ namespace Powerups {
         recomputeStats(owner);
         powerup.onLevelChanged(owner);
     }
+
+    using PowerupFactory = std::unique_ptr<Powerup>(*)();
+
+    [[nodiscard]] std::span<const PowerupFactory> catalog();
+
+    [[nodiscard]] inline bool owns(const PowerupInventory& inv, const std::string_view name) {
+        for (const auto& p : inv.powerups) {
+            if (p->name() == name) return true;
+        }
+        return false;
+    }
+
+    [[nodiscard]] std::vector<std::size_t> available(Entity owner);
+
+    // must not be called while the universe is busy
+    void grant(Entity owner, std::unique_ptr<Powerup> powerup);
 
     struct ExperienceTracker {
         std::uint64_t experience;

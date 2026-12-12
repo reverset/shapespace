@@ -8,6 +8,10 @@ namespace PowerupDB {
             return "Strength";
         }
 
+        [[nodiscard]] std::string_view description() const override {
+            return "Increases damage output of you and your pets.";
+        }
+
         [[nodiscard]] std::uint64_t maxLevel() const override {
             return 20;
         }

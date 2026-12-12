@@ -1,7 +1,14 @@
 #include "powerups.h"
 
+#include <array>
+#include <entt/entity/entity.hpp>
+
 #include "assetstore.h"
 #include "blahaj.h"
+#include "healthregen.h"
+#include "powerups/powerupSelect.h"
+#include "resistance.h"
+#include "strength.h"
 #include "engine/ECS.h"
 #include "engine/randomGen.h"
 #include "engine/standardcomponents.h"
@@ -14,6 +21,44 @@ namespace {
     constexpr float SPACESTATION_TRIGGER_DISTANCE_SQ = SPACESTATION_TRIGGER_DISTANCE * SPACESTATION_TRIGGER_DISTANCE;
 
     constexpr float SPACESTATION_ANGULAR_VEL = PI / 2;
+
+    template<typename T>
+    std::unique_ptr<Powerups::Powerup> make() {
+        return std::make_unique<T>();
+    }
+
+    constexpr std::array<Powerups::PowerupFactory, 5> CATALOG = {
+        make<PowerupDB::HealthRegeneration>,
+        make<PowerupDB::Resistance>,
+        make<PowerupDB::Strength>,
+        make<PowerupDB::BlahajPowerup>,
+        make<PowerupDB::SquiggyPowerup>,
+    };
+}
+
+std::span<const Powerups::PowerupFactory> Powerups::catalog() {
+    return CATALOG;
+}
+
+std::vector<std::size_t> Powerups::available(const Entity owner) {
+    std::vector<std::size_t> result;
+    if (!Universe::isValid(owner)) return result;
+    const auto* inv = ECS::registry.try_get<PowerupInventory>(owner);
+    if (inv == nullptr) return result;
+
+    for (std::size_t i = 0; i < CATALOG.size(); ++i) {
+        if (!owns(*inv, CATALOG[i]()->name())) result.push_back(i);
+    }
+    return result;
+}
+
+void Powerups::grant(const Entity owner, std::unique_ptr<Powerup> powerup) {
+    if (!Universe::isValid(owner)) return;
+    auto* inv = ECS::registry.try_get<PowerupInventory>(owner);
+    if (inv == nullptr || owns(*inv, powerup->name())) return;
+
+    inv->powerups.push_back(std::move(powerup));
+    inv->powerups.back()->onAddPre(owner);
 }
 
 void Powerups::Powerup::onAddPre(const Entity owner) {
@@ -39,7 +84,7 @@ namespace EntityDB {
 namespace PowerupSystems {
     void processSpacestation(const entt::view<With<EntityDB::SpacestationComponent, const Transform2d>>& stations) {
         const auto pentity = ECS::registry.view<Player>().front();
-        if (!Universe::isValid(pentity)) return;
+        if (pentity == entt::null) return;
         const auto* ptrans = ECS::registry.try_get<Transform2d>(pentity);
         if (!ptrans) return;
 
@@ -47,6 +92,9 @@ namespace PowerupSystems {
             const auto distance = trans.position.distanceSquared(ptrans->position);
             if (distance < SPACESTATION_TRIGGER_DISTANCE_SQ) {
                 Universe::queueDestroy(entity);
+
+                const Entity player = ECS::registry.view<Player, Powerups::PowerupInventory>().front();
+                if (player != entt::null) PowerupSelect::open(player);
             }
         }
     }

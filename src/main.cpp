@@ -13,7 +13,7 @@
 #include "hud/playerHud.h"
 #include "inventory/inventory.h"
 #include "powerups/powerups.h"
-#include "scenes/gameScene.h"
+#include "powerups/powerupSelect.h"
 #include "scenes/pauseMenu.h"
 #include "scenes/scenes.h"
 #include "scenes/titleScreen.h"
@@ -91,6 +91,7 @@ int main() {
         SceneSystems::registerAll();
         PowerupSystems::registerAll();
         InventorySystems::registerAll();
+        PowerupSelectSystems::registerAll();
         PauseMenuSystems::registerAll();
         CameraSystems::registerAll();
 

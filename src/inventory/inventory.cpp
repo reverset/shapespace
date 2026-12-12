@@ -12,6 +12,7 @@
 #include "engine/anim.h"
 #include "engine/universe.h"
 #include "powerups/powerups.h"
+#include "powerups/powerupSelect.h"
 #include "scenes/pauseMenu.h"
 
 namespace {
@@ -76,7 +77,7 @@ namespace Inventory {
     }
 
     void open(const Entity owner) {
-        if (PauseMenu::isOpen()) return;
+        if (PauseMenu::isOpen() || PowerupSelect::isOpen()) return;
 
         if (const Entity existing = findMenu(); existing != entt::null) {
             auto& menu = ECS::registry.get<InventoryMenu>(existing);

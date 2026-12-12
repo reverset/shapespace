@@ -8,6 +8,10 @@ namespace PowerupDB {
             return "Health Regeneration";
         }
 
+        [[nodiscard]] std::string_view description() const override {
+            return "Regenerate health over time. Effectiveness increases with level.";
+        }
+
         [[nodiscard]] std::uint64_t maxLevel() const override {
             return 40;
         }

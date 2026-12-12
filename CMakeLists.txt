@@ -125,6 +125,8 @@ add_executable(shapespace
         src/cameraController.h
         src/debugEntity.cpp
         src/debugEntity.h
+        src/powerups/powerupSelect.cpp
+        src/powerups/powerupSelect.h
 )
 
 target_include_directories(shapespace PRIVATE src)

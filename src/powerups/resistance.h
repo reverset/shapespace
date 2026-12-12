@@ -8,6 +8,10 @@ namespace PowerupDB {
             return "Resistance";
         }
 
+        [[nodiscard]] std::string_view description() const override {
+            return "Decreases incoming damage. Reduction scales with level.";
+        }
+
         [[nodiscard]] std::uint64_t maxLevel() const override {
             return 20;
         }

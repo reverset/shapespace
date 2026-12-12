@@ -9,6 +9,10 @@ namespace PowerupDB {
             return "Squiggy";
         }
 
+        [[nodiscard]] std::string_view description() const override {
+            return "An octopus trained for battle.";
+        }
+
         [[nodiscard]] std::uint64_t maxLevel() const override {
             return 1;
         }

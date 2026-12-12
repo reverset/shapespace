@@ -8,6 +8,10 @@ namespace PowerupDB {
             return "Sharp Shark";
         }
 
+        [[nodiscard]] std::string_view description() const override {
+            return "A helpful shark that can fight for you.";
+        }
+
         [[nodiscard]] std::uint64_t maxLevel() const override {
             return 1;
         }
