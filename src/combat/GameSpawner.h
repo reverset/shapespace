@@ -11,7 +11,7 @@ namespace Combat {
         std::vector<Entity> enemies{};
         std::size_t spawnsSoFar = 0;
         GameTimer spawnDelay = GameTimer::ofGameTime(Duration::ofSeconds(1));
-        GameTimer spacestationSpawnDelay = GameTimer::ofGameTime(Duration::ofSeconds(30));
+        GameTimer spacestationSpawnDelay = GameTimer::ofGameTime(Duration::ofSeconds(15));
         std::size_t bossIndex = 0;
         bool isBossWave = false;
         std::size_t wave = 1;

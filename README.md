@@ -4,6 +4,27 @@
 
 A top-down, 2D, bullet-hell video game created for my C++ course. **The game is not finished** (may be completed at a later date). Original game can be found at: https://github.com/reverset/apfinalproject
 
+# Compiling and Running
+I have written a python script to build and run the project with cmake in release mode. Try running:
+```bash
+python3 build_and_run.py
+```
+Otherwise, you can build the project as such:
+
+```bash
+cmake -S . -B build/ -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config release
+```
+
+and then run it with:
+```bash
+build/shapespace
+```
+or if you are on Windows
+```bash
+build\Release\shapespace.exe
+```
+
 ## Features
 - Powerups
 - 2 Enemies
