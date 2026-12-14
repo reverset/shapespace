@@ -2,8 +2,11 @@
 #include "combat/components.h"
 #include "engine/ECS.h"
 #include "engine/standardcomponents.h"
+#include "engine/universe.h"
 #include "player.h"
 #include "powerups/powerups.h"
+#include <string>
+#include <string_view>
 
 namespace PowerupDB {
     void MrPower::onAdd(Entity owner) {
@@ -44,7 +47,10 @@ namespace PowerupDB {
         if (duration.hasElapsed()) {
             auto* inv = ECS::registry.try_get<Powerups::PowerupInventory>(owner);
             if (inv) {
-                Powerups::revoke(*inv, owner, name());
+                const std::string_view n = name();
+                Universe::defer([inv, owner, n] {
+                    Powerups::revoke(*inv, owner, n);
+                });
             }
         }
     }

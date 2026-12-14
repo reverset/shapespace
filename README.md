@@ -44,3 +44,4 @@ Most of the art is public domain with a few assets made by some of my friends.
 ![Powerup screen](screenshots/powerups.png)
 ![worm suffocate attack](screenshots/worm_circle.png)
 ![worm star rain attack](screenshots/worm_star_rain.png)
+![Mr P's Power powerup](screenshots/mrpower.png)

@@ -6,6 +6,7 @@
 #include "assetstore.h"
 #include "blahaj.h"
 #include "engine/resource.h"
+#include "engine/timer.h"
 #include "healthregen.h"
 #include "popupText.h"
 #include "powerups/mrpower.h"
@@ -80,7 +81,8 @@ namespace EntityDB {
             Sprite(tex),
             RenderLayer(10),
             Transform2d(position, RandomGen::randomFloat(0, GameUtil::TAU), 0.5),
-            Velocity(velocity, SPACESTATION_ANGULAR_VEL * (RandomGen::randomBool() ? 1 : -1))
+            Velocity(velocity, SPACESTATION_ANGULAR_VEL * (RandomGen::randomBool() ? 1 : -1)),
+            Transient(Duration::ofSeconds(120))
         );
     }
 }
